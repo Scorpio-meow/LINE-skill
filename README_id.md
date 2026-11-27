@@ -138,6 +138,14 @@ Menurut [artikel bantuan resmi](https://help.openai.com/en/articles/20001066-ski
 
 Saat ini skill ChatGPT dan Codex tidak tersinkron, jadi pasang secara terpisah jika Anda memakai Codex. Untuk mengoperasikan LINE API secara langsung, sebaiknya gunakan Codex atau alat serupa di komputer Anda sendiri.
 
+### Agensi
+
+Skill ini juga tersedia gratis di [Agensi](https://agensi.io/skills/line-dev). Di halaman skill, klik "Copy prompt to install", lalu tempel prompt yang tersalin ke asisten AI Anda; asisten akan terhubung ke Agensi dan memasang skill-nya. Asisten yang sudah terhubung ke konektor Agensi memuat versi terbaru dari Agensi setiap kali dipakai.
+
+Agensi tidak menyimpan skill di komputer Anda, dan [ketentuan layanannya](https://agensi.io/terms) juga tidak mengizinkan menyimpannya, jadi skrip di `scripts/` untuk mencari dokumentasi, mengoperasikan API, dan menguji webhook tidak ada di komputer Anda. Dalam hal ini skill meminta asisten AI mengambil skrip dari Agensi dan memberikannya ke Python lewat input standar (stdin) tanpa menyimpannya; dengan cara ini JSON tidak bisa dikirim lewat stdin dengan `-`, jadi berikan file atau tulis JSON langsung di argumen. Jika Anda sering mengoperasikan LINE API secara langsung, sebaiknya pasang dengan salah satu cara di atas.
+
+Pembaruan di repo ini baru muncul di Agensi setelah disetujui Agensi, jadi konten terbaru selalu ada di repo ini.
+
 ### Memperbarui dan menghapus
 
 | Cara pemasangan | Memperbarui | Menghapus |
@@ -147,6 +155,7 @@ Saat ini skill ChatGPT dan Codex tidak tersinkron, jadi pasang secara terpisah j
 | Gemini CLI | Hapus lalu pasang ulang | `gemini skills uninstall line-dev` |
 | Salin manual | Jalankan `git pull` di folder `LINE-skill`, lalu salin lagi | Hapus folder `line-dev` |
 | Aplikasi Claude, ChatGPT | Hapus yang lama lalu unggah ZIP baru | Hapus di halaman Skills |
+| Agensi | Tidak perlu apa-apa: versi terbaru dimuat dari Agensi setiap kali dipakai | Tidak ada yang disimpan di komputer Anda, jadi tidak perlu dihapus |
 
 ### Dokumentasi resmi tiap alat
 

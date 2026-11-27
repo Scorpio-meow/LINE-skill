@@ -77,6 +77,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 
 - [`README.md`](/README.md) (ภาษาจีนตัวเต็ม) คือฉบับหลัก ถ้าแก้เนื้อหาในนั้น โปรดอัปเดตฉบับภาษาอื่นด้วย ภาษาที่คุณไม่ถนัดให้ระบุไว้ใน PR แล้วผู้ดูแลจะเติมให้
 - การเปลี่ยนแปลงที่ควรรู้ ให้บันทึกไว้ใน `[Unreleased]` ของ [`CHANGELOG.md`](/CHANGELOG.md) ตามรูปแบบของ [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+- เมื่อเปลี่ยนเนื้อหาของ skill (รวมถึง `scripts/` และ `references/`) ให้เพิ่ม `metadata.version` ใน frontmatter ของ [`SKILL.md`](/skills/line-dev/SKILL.md) (เช่น 1.0 → 1.1) โดย `CHANGELOG.md` และ Agensi ใช้หมายเลขเดียวกัน
 
 ## การส่ง Pull Request
 

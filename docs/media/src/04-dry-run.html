@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LINE Dev dry run</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .top { position: absolute; left: 96px; right: 96px; top: 170px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .top .h1 { margin-top: 18px; font-size: 104px; }
+  .top .lede { width: 640px; font-size: 25px; margin-bottom: 6px; }
+  .top .lede code { white-space: nowrap; font-size: 22px; color: var(--ink); background: var(--tint); padding: 1px 7px; }
+  .pair { position: absolute; left: 96px; right: 96px; top: 452px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .pair .sheet { height: 470px; }
+  .pair .print { font-size: 18px; }
+  .tab b { color: var(--ink); font-weight: 600; }
+  .mk { font-style: normal; }
+  .e { color: var(--signal-ink); font-weight: 600; }
+  .sum { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px; border-top: 1px solid var(--rule); font: 600 17px var(--mono); }
+  .sum i { font-style: normal; color: var(--signal-ink); }
+  .stamp {
+    position: absolute;
+    right: 34px;
+    bottom: 24px;
+    padding: 10px 22px 8px;
+    border: 5px solid var(--signal);
+    color: var(--signal);
+    font-size: 42px;
+    font-weight: 850;
+    font-stretch: 70%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: rotate(-5deg);
+    mix-blend-mode: multiply;
+  }
+  .note { position: absolute; left: 96px; top: 950px; font: 400 16px var(--mono); color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="who"><img src="../line-dev-skill-logo.png" alt=""><b>LINE Dev</b><span>Agent Skill</span></div>
+    <div class="ref">Datasheet<em>04 / 05</em></div>
+  </header>
+
+  <div class="top">
+    <div>
+      <div class="kicker">Checks before changes</div>
+      <h1 class="h1">Nothing goes out<br>until you say yes.</h1>
+    </div>
+    <p class="lede">Rich menus are checked on your machine before upload. Every write shows the exact request first and runs only with <code>--yes</code>.</p>
+  </div>
+
+  <div class="pair">
+    <div class="sheet">
+      <div class="tab"><b>richmenu-validate</b><span>local · nothing uploaded</span></div>
+<pre class="print"><span><b class="p">$</b> line_api.py richmenu-validate richmenu.json --image richmenu.png</span><span><b>warning:</b> areas[2] bounds (1667,0,850x843) extend past the 2500x1686 menu (x+width=2517, y+height=843); that part can't be tapped - probably a typo.</span><span><b class="e">error:</b> <i class="mk">chatBarText is 17 characters; max 14.</i></span><span><b class="e">error:</b> <i class="mk">image is 1494 KB; max 1 MB.</i> Compress it (e.g. pngquant, or export as JPEG).</span></pre>
+      <div class="sum"><i>2 errors</i> · 1 warning · fix before uploading</div>
+    </div>
+    <div class="sheet">
+      <div class="tab"><b>push</b><span>dry run · nothing sent</span></div>
+<pre class="print"><span><b class="p">$</b> line_api.py push --to C4af49… --text "Standup notes are ready: 3 tasks due today."</span><span><b>DRY RUN - nothing was sent or changed.</b> Show this to the user; after they confirm, re-run the same command with --yes.</span><span>POST https://api.line.me/v2/bot/message/push</span><span>Authorization: Bearer &lt;redacted&gt;</span><span>X-Line-Retry-Key: &lt;new UUID per logical send; reuse it on retries&gt;</span><span><b>note:</b> recipient type: group</span><span><b>note:</b> <i class="mk">a push to this group counts once per member against the monthly quota; it currently has 32 members.</i></span></pre>
+      <div class="stamp">Dry run · not sent</div>
+    </div>
+  </div>
+
+  <div class="note">Output of the bundled line_api.py. Left: the evaluation’s deliberately broken rich menu. Right: group ID and member count are examples.</div>
+
+  <footer class="foot"><span>github.com/Scorpio-meow/LINE-skill · MIT</span><span>Community project. Not affiliated with LY Corporation.</span></footer>
+</div>
+</body>
+</html>

@@ -138,6 +138,14 @@ Copy-Item -Recurse -Force LINE-skill\skills\line-dev "$TARGET\"
 
 ChatGPT 和 Codex 的 skill 目前不會同步，用 Codex 的話要另外安裝。直接操作 LINE API 建議在自己的電腦上用 Codex 等工具。
 
+### Agensi
+
+這個 skill 也免費上架在 [Agensi](https://agensi.io/skills/line-dev)。在 skill 頁面按「Copy prompt to install」，把複製的提示貼給你的 AI 助理，它會連上 Agensi 並安裝 skill。已經連接 Agensi connector 的助理，每次使用都會從 Agensi 載入最新版本。
+
+Agensi 不會把 skill 存到你的電腦，它的[使用條款](https://agensi.io/terms)也不允許存檔，所以 `scripts/` 裡查文件、操作 API、測試 webhook 的腳本不在本機。這時 skill 會請 AI 助理向 Agensi 取得腳本，從標準輸入（stdin）交給 Python 執行，不另外存檔；這種方式下 JSON 不能用 `-` 從 stdin 傳入，要給檔案或直接寫在參數裡。常常要直接操作 LINE API 的話，建議改用前面的方式安裝。
+
+這個 repo 的更新要等 Agensi 審核通過才會出現在 Agensi 上，最新內容以這個 repo 為準。
+
 ### 更新與移除
 
 | 安裝方式 | 更新 | 移除 |
@@ -147,6 +155,7 @@ ChatGPT 和 Codex 的 skill 目前不會同步，用 Codex 的話要另外安裝
 | Gemini CLI | 移除後重新安裝 | `gemini skills uninstall line-dev` |
 | 手動複製 | 在 `LINE-skill` 資料夾執行 `git pull`，再複製一次 | 刪除 `line-dev` 資料夾 |
 | Claude 應用程式、ChatGPT | 刪掉舊的，再上傳新的 ZIP | 在 Skills 頁面刪除 |
+| Agensi | 不用手動更新，每次使用都會從 Agensi 載入最新版本 | 沒有存到電腦，不用移除 |
 
 ### 各工具官方說明
 

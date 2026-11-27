@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LINE Dev logo</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { width: 512px; height: 512px; }
+  .stage {
+    width: 512px;
+    height: 512px;
+    background:
+      linear-gradient(rgba(0, 40, 16, 0.12) 2px, transparent 2px) -1px -1px / 64px 64px,
+      linear-gradient(90deg, rgba(0, 40, 16, 0.12) 2px, transparent 2px) -1px -1px / 64px 64px,
+      #06c755;
+  }
+  .bubble { position: absolute; left: 58px; top: 14px; width: 180px; filter: drop-shadow(6px 6px 0 var(--ink)); }
+  .cat { position: absolute; left: 115px; top: 99px; width: 370px; filter: drop-shadow(9px 9px 0 var(--ink)); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg class="bubble" viewBox="0 0 100 84">
+    <path d="M20 2h60a18 18 0 0 1 18 18v24a18 18 0 0 1-18 18h-6l6 20-22-20H20A18 18 0 0 1 2 44V20A18 18 0 0 1 20 2z" fill="#ffffff"/>
+    <g fill="#f2541b" transform="translate(50 32)">
+      <rect x="-4.8" y="-19" width="9.6" height="38"/>
+      <rect x="-4.8" y="-19" width="9.6" height="38" transform="rotate(60)"/>
+      <rect x="-4.8" y="-19" width="9.6" height="38" transform="rotate(120)"/>
+    </g>
+  </svg>
+  <img class="cat" src="assets/mascot.webp" alt="">
+</div>
+</body>
+</html>

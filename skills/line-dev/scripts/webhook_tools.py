@@ -109,12 +109,12 @@ def make_event(kind, source, user_id, group_id, text, data):
     elif kind == "image":
         ev["type"] = "message"
         ev["message"] = {"type": "image", "id": _msg_id(), "quoteToken": "q" + _hex(40),
-                         "contentProvider": {"type": "line"}}
+                         "markAsReadToken": _hex(40), "contentProvider": {"type": "line"}}
         ev.update(reply)
     elif kind == "sticker":
         ev["type"] = "message"
         ev["message"] = {"type": "sticker", "id": _msg_id(), "quoteToken": "q" + _hex(40),
-                         "packageId": "446", "stickerId": "1988", "stickerResourceType": "STATIC",
+                         "markAsReadToken": _hex(40), "packageId": "446", "stickerId": "1988", "stickerResourceType": "STATIC",
                          "keywords": ["OK"]}
         ev.update(reply)
     elif kind == "postback":

@@ -77,6 +77,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 
 - [`README.md`](/README.md) (Traditional Chinese) is the primary version. If you change its content, please update the other language versions as well; for languages you don't know, say so in the PR and the maintainer will fill them in.
 - Record notable changes under `[Unreleased]` in [`CHANGELOG.md`](/CHANGELOG.md), following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+- When you change the skill's content (`scripts/` and `references/` included), raise `metadata.version` in the [`SKILL.md`](/skills/line-dev/SKILL.md) frontmatter (for example 1.0 → 1.1); `CHANGELOG.md` and Agensi use the same number.
 
 ## Submitting a pull request
 

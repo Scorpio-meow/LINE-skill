@@ -45,8 +45,9 @@ silent members stay unknown - tell users. Re-check: `docs/messaging-api/group-ch
 - group -> `GET /v2/bot/group/{groupId}/member/{userId}` - works for members who never added the bot and even
   for users who blocked it;
 - room -> `GET /v2/bot/room/{roomId}/member/{userId}`;
-- 1:1 -> `GET /v2/bot/profile/{userId}` - friends and recent 1:1 senders only, so it returns 404 for most
-  group members. Calling it for group senders is a classic "names missing for half the group" bug.
+- 1:1 -> `GET /v2/bot/profile/{userId}` - only friends and users who messaged the account without blocking
+  it, and 404 if the user hasn't consented to profile access, so it often returns 404 for group members.
+  Calling it for group senders is a classic "names missing for half the group" bug.
 On failure keep the cached name and show a placeholder; never store the userId as the display name; never
 overwrite a known name with null. Cache names - a profile call per message also slows the webhook. Key
 everything by userId; names aren't unique or stable. Re-check: `reference/messaging-api/#get-group-member-profile`.

@@ -77,6 +77,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 
 - [`README.md`](/README.md)(번체 중국어)가 기준 버전입니다. 그 내용을 바꿨다면 다른 언어 버전도 함께 업데이트해 주세요. 모르는 언어는 PR에 적어 두면 메인테이너가 채워 넣습니다.
 - 주목할 만한 변경은 [`CHANGELOG.md`](/CHANGELOG.md)의 `[Unreleased]`에 기록해 주세요. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다.
+- skill 내용(`scripts/`와 `references/` 포함)을 바꾸면 [`SKILL.md`](/skills/line-dev/SKILL.md) 프런트매터의 `metadata.version`을 올리세요(예: 1.0 → 1.1). `CHANGELOG.md`와 Agensi에서도 같은 번호를 씁니다.
 
 ## Pull Request 보내기
 

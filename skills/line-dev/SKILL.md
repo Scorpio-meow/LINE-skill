@@ -3,6 +3,9 @@ name: line-dev
 description: Build, review, debug and operate LINE (LY Corporation) bots and apps - Messaging API webhooks, reply/push messages, Flex Messages, rich menus (圖文選單), group-chat bots, LIFF apps and LINE Login - and call the LINE API directly (send a test message, deploy a rich menu, check the monthly quota, set or test the webhook URL). Use this skill whenever the user mentions a LINE Bot, LINE 官方帳號 / LINE Official Account / LINE公式アカウント, channel access token or channel secret, x-line-signature, reply token, push quota, Flex Message, rich menu, LIFF, LINE Login, the LINE Developers Console, a LINE Developers notice email (e.g. "update the LIFF SDK"), migrating off LINE Notify, or a bot in LINE groups (LINE 群組機器人) - even when it looks like a generic webhook, Node, Python or serverless question. Also use it for any question about LINE API limits, pricing or message counting, error codes or event behaviour, because those change often and must be checked against the live official docs.
 license: MIT
 compatibility: Scripts need Python 3.8+ (standard library only; git optional for full-text doc search). Doc lookups need web access to raw.githubusercontent.com, github.com (git) or developers.line.biz; API operations need access to api.line.me and a channel access token.
+metadata:
+  author: Scorpio-meow
+  version: "1.1"
 ---
 
 # LINE platform development
@@ -49,9 +52,9 @@ regional page; the docs' example table is Japan's), deprecations, recently added
   background. Events can repeat or arrive out of order (`webhookEventId`). Verify sends `"events": []`.
 - **Reply vs push.** Reply is free but needs the event's single-use, short-lived reply token. Push and
   friends count against the monthly quota **per recipient** - a push to a group counts once per member.
-- **1:1 vs group.** Groups need "Allow bot to join group chats". The loading animation and rich menus are
-  1:1-only (rich menus also don't show on LINE for PC); listing group members needs a verified/premium
-  account; the event set differs (see the table in `receiving-messages`).
+- **1:1 vs group.** Groups need "Allow bot to join group chats". The loading animation is 1:1-only; rich
+  menus don't show on LINE for PC and, in practice (the docs don't say so), not in groups; listing group
+  members needs a verified/premium account; the event set differs (see the table in `receiving-messages`).
 - **Messages.** A handful of objects per request (5 at the time of writing); Flex/template/imagemap need
   `altText`; validate endpoints check a message without sending it.
 - **LIFF / LINE Login.** Verify the ID token server-side with the **LINE Login channel ID**; tokens expire
@@ -89,7 +92,13 @@ regional page; the docs' example table is Japan's), deprecations, recently added
 
 Scripts need only Python 3.8+; run them with `python3` (Windows: `python` / `py -3`). Paths are relative to
 this skill's folder - in Claude Code `${CLAUDE_SKILL_DIR}`, e.g.
-`python3 "${CLAUDE_SKILL_DIR}/scripts/line_docs.py" search "reply token"`.
+`python3 "${CLAUDE_SKILL_DIR}/scripts/line_docs.py" search "reply token"`. If this skill's files aren't on
+disk (some hosts serve them on request and don't allow saving them), get the script from wherever you loaded
+this skill and feed it to Python on stdin instead of saving it: `python3 - search "reply token"` with
+`scripts/line_docs.py` as stdin. Quote it so the shell leaves the script's backticks and `$` alone: in bash
+`<<'EOF'`, never `<<EOF`; in PowerShell a single-quoted here-string `@'...'@` piped in. The arguments are
+the same, and file arguments (`--env-file`, message JSON, rich menu images) stay relative to the working
+folder; stdin is taken by the script, so pass JSON as a file or inline, not `-`.
 
 ## Answering spec questions
 
@@ -130,7 +139,9 @@ Workflow details:
 - Sends carry an `X-Line-Retry-Key`, reused on retries, so a timeout never duplicates a message.
 - On errors the script prints status, a hint, LINE's error body and `x-line-request-id`. 401 = invalid,
   expired, revoked or wrong-channel token: stop and ask for the right token; if their bot is live, warn that
-  reissuing the long-lived token breaks it. A 429 can be the monthly quota, not a rate limit.
+  reissuing the long-lived token breaks it. A 429 `You have reached your monthly limit.` isn't a rate limit:
+  this send lacks messages right now (quota used up, reserved by another delivery, or too many recipients) -
+  see `references/gotchas/messaging.md`.
 - Anything without a subcommand: `line_api.py call METHOD /v2/bot/... --data body.json` (writes still need
   `--yes`).
 

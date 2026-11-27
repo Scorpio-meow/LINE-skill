@@ -1,0 +1,136 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=block");
+
+:root {
+  --paper: #f3f0e8;
+  --sheet: #fcfbf7;
+  --ink: #18171b;
+  --body: #4b4840;
+  --soft: #8b8678;
+  --rule: #d3cdbf;
+  --tint: #e9e4d8;
+  --signal: #f2541b;
+  --signal-ink: #b93c09;
+  --marker: rgba(242, 84, 27, 0.22);
+  --sans: "Archivo", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); }
+
+.stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-stretch: 100%;
+  color: var(--ink);
+  background:
+    linear-gradient(rgba(24, 23, 27, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(24, 23, 27, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--paper);
+}
+
+.head {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  top: 48px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--ink);
+}
+
+.head .who { display: flex; align-items: center; gap: 16px; }
+.head .who img { width: 52px; height: 52px; display: block; border-radius: 12px; }
+.head .who b { font-size: 30px; font-weight: 800; font-stretch: 85%; letter-spacing: -0.01em; }
+.head .who span { font: 500 16px var(--mono); color: var(--body); letter-spacing: 0.08em; text-transform: uppercase; margin-left: 6px; }
+.head .ref { font: 500 16px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--body); }
+.head .ref em { font-style: normal; color: var(--ink); background: var(--signal); padding: 4px 10px; margin-left: 12px; }
+
+.foot {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 40px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font: 400 16px var(--mono);
+  color: var(--soft);
+}
+
+.kicker { font: 600 18px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--signal-ink); }
+
+.h1 {
+  margin: 0;
+  font-size: 112px;
+  line-height: 0.94;
+  font-weight: 800;
+  font-stretch: 72%;
+  letter-spacing: -0.012em;
+}
+
+.lede { margin: 0; font-size: 28px; line-height: 1.45; color: var(--body); }
+
+code, .mono { font-family: var(--mono); }
+
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  box-shadow: 10px 10px 0 var(--tint);
+}
+
+.sheet .tab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--rule);
+  font: 500 16px var(--mono);
+  color: var(--soft);
+  letter-spacing: 0.04em;
+}
+
+.print {
+  margin: 0;
+  padding: 22px 26px 24px 0;
+  font: 400 19px/1.62 var(--mono);
+  color: var(--ink);
+  white-space: pre-wrap;
+  counter-reset: ln;
+}
+
+.print > span { display: block; position: relative; padding-left: 74px; }
+.print > span::before {
+  counter-increment: ln;
+  content: counter(ln);
+  position: absolute;
+  left: 0;
+  width: 50px;
+  text-align: right;
+  color: #b8b2a3;
+}
+
+.print .p { color: var(--signal-ink); font-weight: 600; }
+.print .c { color: var(--soft); }
+.print .b { font-weight: 600; }
+.mk { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 92%, transparent 92%); padding: 0 2px; }
+
+.flag {
+  position: absolute;
+  left: -46px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--ink);
+  font: 700 16px/30px var(--mono);
+  text-align: center;
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LINE Dev live docs</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .left { position: absolute; left: 96px; top: 222px; width: 700px; }
+  .left .h1 { margin-top: 22px; font-size: 104px; }
+  .left .lede { margin-top: 30px; font-size: 26px; }
+  .ans { position: absolute; left: 96px; top: 626px; width: 730px; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--signal); }
+  .ans .tab { color: var(--body); }
+  .ans .tab b { color: var(--ink); font-weight: 600; }
+  .ans p { margin: 0; padding: 20px 24px 6px; font-size: 25px; line-height: 1.42; }
+  .ans sup { font: 600 16px var(--mono); color: var(--signal-ink); margin-left: 2px; }
+  .ans small { display: block; padding: 8px 24px 18px; font: 400 15px/1.45 var(--mono); color: var(--body); }
+  .ans small i { font-style: normal; color: var(--signal-ink); font-weight: 600; }
+  .doc { position: absolute; left: 870px; top: 222px; width: 954px; }
+  .doc .print { font-size: 17.5px; }
+  .doc .print .o { color: var(--soft); }
+  .mk { font-style: normal; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="who"><img src="../line-dev-skill-logo.png" alt=""><b>LINE Dev</b><span>Agent Skill</span></div>
+    <div class="ref">Datasheet<em>03 / 05</em></div>
+  </header>
+
+  <div class="left">
+    <div class="kicker">Live docs</div>
+    <h1 class="h1">When it isn’t sure, it looks it up.</h1>
+    <p class="lede">Limits and prices change, so the skill pulls the section from LINE’s official docs and answers with the page to cite.</p>
+  </div>
+
+  <div class="ans sheet">
+    <div class="tab"><b>Your agent replies</b><span>with a source</span></div>
+    <p>Reply right away: a reply token works once, within a minute of the webhook. A redelivered webhook gets a new minute, but not after 20 minutes.<sup>1</sup></p>
+    <small><i>1</i> developers.line.biz/en/reference/messaging-api/#send-reply-message</small>
+  </div>
+
+  <div class="doc sheet">
+    <div class="tab"><span>terminal</span><span>line_docs.py · live</span></div>
+<pre class="print"><span><b class="p">$</b> python3 scripts/line_docs.py section "Send reply message"</span><span class="b">== Send reply message -&gt; https://developers.line.biz/en/reference/messaging-api/  (section: Send reply message)</span><span class="o">…</span><span class="b">#### Reply token</span><span>When using reply tokens, check the following:</span><span>- <i class="mk">Reply tokens can only be used once.</i></span><span>- <i class="mk">Reply tokens must be used within one minute after receiving the webhook.</i> Use beyond one minute isn't guaranteed to work.</span><span>- Reply tokens included in redelivered webhooks can also be used within one minute after receiving the redelivered webhook. However, the reply token can't be used in the following cases:</span><span>  - The reply token included in the original webhook has already been used.</span><span>  - <i class="mk">20 minutes have passed since the event occurred.</i></span><span class="o">…</span><span class="b">**Reply tokens should be used as soon as possible**</span><span>The time limit for reply tokens is subject to change without notice.</span></pre>
+  </div>
+
+  <footer class="foot"><span>github.com/Scorpio-meow/LINE-skill · MIT</span><span>Community project. Not affiliated with LY Corporation.</span></footer>
+</div>
+</body>
+</html>

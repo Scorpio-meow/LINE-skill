@@ -138,6 +138,14 @@ According to the [official help article](https://help.openai.com/en/articles/200
 
 ChatGPT and Codex skills don't sync for now, so install it separately if you use Codex. To operate the LINE API directly, we recommend Codex or a similar tool on your own machine.
 
+### Agensi
+
+The skill is also listed for free on [Agensi](https://agensi.io/skills/line-dev). On the skill page, click "Copy prompt to install" and paste the copied prompt into your AI assistant; it connects to Agensi and installs the skill. Assistants already connected to the Agensi connector load the latest version from Agensi each time they use it.
+
+Agensi doesn't store the skill on your computer, and its [terms](https://agensi.io/terms) don't allow saving any part of it, so the scripts in `scripts/` that look up docs, operate the API and test webhooks aren't on your machine. In that case the skill tells the AI assistant to fetch the script from Agensi and pass it to Python on standard input (stdin) instead of saving it; in this mode JSON can't be piped in with `-`, so pass a file or inline JSON. If you often operate the LINE API directly, install with one of the methods above instead.
+
+Updates to this repository reach Agensi only after Agensi approves them, so this repository always has the latest content.
+
 ### Updating and removing
 
 | Install method | Update | Remove |
@@ -147,6 +155,7 @@ ChatGPT and Codex skills don't sync for now, so install it separately if you use
 | Gemini CLI | Remove and reinstall | `gemini skills uninstall line-dev` |
 | Manual copy | Run `git pull` in the `LINE-skill` folder, then copy again | Delete the `line-dev` folder |
 | Claude apps, ChatGPT | Delete the old one and upload the new ZIP | Delete it on the Skills page |
+| Agensi | Nothing to do: it loads the latest version from Agensi each time | Nothing is stored on your computer, so there's nothing to remove |
 
 ### Official docs for each tool
 

@@ -77,6 +77,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 
 - [`README.md`](/README.md)（繁中）是主要版本。改了它的內容，請一併更新其他語言版本；不會的語言就在 PR 裡註明，由維護者補上。
 - 值得注意的改動請記在 [`CHANGELOG.md`](/CHANGELOG.md) 的 `[Unreleased]`，格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。
+- 改了 skill 內容（包括 `scripts/` 和 `references/`）就調高 [`SKILL.md`](/skills/line-dev/SKILL.md) 前置資料的 `metadata.version`（例如 1.0 → 1.1），`CHANGELOG.md` 和 Agensi 都用同一個版本號。
 
 ## 提交 Pull Request
 

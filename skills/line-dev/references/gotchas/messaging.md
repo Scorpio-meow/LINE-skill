@@ -40,8 +40,12 @@ first <= 5 objects, pushes overflow or falls back to push deliberately, and retu
 order as sent; store them - section 4). Make `reply()` report failure only on HTTP failure - if it returns
 null because the 200 body wasn't JSON, the caller pushes a duplicate.
 
-**429 that never clears.** `You have reached your monthly limit.` is the quota, not a rate limit: stop
-sending (don't retry), alert someone, fall back to reply/other channels.
+**429 `You have reached your monthly limit.`** This is about messages, not request rate, so a quick retry
+won't fix it. Causes (at the time of writing): the month's quota is used up (stop sending, alert someone, fall
+back to reply/other channels); another narrowcast or LINE Official Account Manager delivery is still running
+and temporarily reserves messages (wait for it to finish, check again, then retry); or this send has more
+recipients than messages left - a group push needs one per member (send to fewer recipients).
+`line_api.py quota` shows what's left. Re-check: `docs/messaging-api/handling-http-429-errors/`.
 
 **200 is not delivery.** Push to someone who blocked the account, deleted their account, or isn't eligible
 returns 200 and isn't delivered (and isn't counted). Eligibility has changed over time (at the time of
@@ -76,8 +80,9 @@ is used - `reference/messaging-api/#action-object-label-spec`); one bad `uri`. D
 Simulator.
 
 **One bad URI rejects the whole message.** URI actions accept only `http`, `https`, `line`, `tel` (no
-`mailto:`), up to 1000 characters, percent-encoded UTF-8 (at the time of writing). Validate URIs built from
-data (scanned phone numbers, websites) and drop the button when invalid; `altUri.desktop` for PC.
+`mailto:`), up to 10,000 characters (imagemap and video `linkUri`: 1000), percent-encoded UTF-8 (at the time
+of writing). Validate URIs built from data (scanned phone numbers, websites) and drop the button when
+invalid; `altUri.desktop` for PC.
 Re-check: `reference/messaging-api/#uri-action`.
 
 **Size is bytes, not component counts.** Bubble JSON <= 30 KB, carousel <= 50 KB and <= 12 bubbles, whole
@@ -120,7 +125,8 @@ clipboard): check `docs/messaging-api/actions/` first.
 available" - **202 passes `res.ok`** and you'd store an empty file. Content is deleted after an undisclosed
 period: download promptly (in the background). Re-check: `reference/messaging-api/#get-content`.
 
-**Check `message.fileSize` before downloading** and reject oversized files without buffering them; on failure
+**Check the size before downloading** - `message.fileSize` exists on file messages only; for images, video
+and audio stream the download with a byte cap - and reject oversized files without buffering them; on failure
 tell the user in plain language (not the storage error); don't post "received" for every file in a group.
 
 **Never use the LINE-provided `fileName` as a path or storage key** (path traversal - on Windows `\` too -,
@@ -145,7 +151,8 @@ chunks (push the rest, or a preview + link/file). Don't silently `slice(0, 5)` o
 ## 4. Quotes, edits and unsend
 
 **Store `sentMessages[].id` of every bot message users might reply to** (reply/push responses return
-`sentMessages` with `id` and `quoteToken`, in send order). An incoming quote gives only `quotedMessageId`, and
+`sentMessages` in send order: `id` always, `quoteToken` only for text, textV2, sticker, image, video, template
+and Flex). An incoming quote gives only `quotedMessageId`, and
 there is no API to fetch past message text - resolve quotes through your own `lineMessageId -> item` table,
 scoped to the chat.
 

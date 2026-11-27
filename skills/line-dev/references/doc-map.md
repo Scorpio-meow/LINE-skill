@@ -26,7 +26,7 @@ continuously. Fetch the live page every time a number, limit, field name or beha
 | API reference on the site | `https://developers.line.biz/en/reference/<product>/#<anchor>` |
 | API reference as raw Markdown (one big file per product) | `https://raw.githubusercontent.com/line/line-developers-docs-source/main/docs/en/reference/<product>/index.html.md` |
 
-`<product>` is one of `messaging-api`, `liff`, `liff-server`, `line-login`, `line-login-v2`,
+`<product>` is one of `messaging-api`, `liff`, `liff-server`, `line-login`, `line-login-v2` (deprecated v2.0),
 `line-mini-app`, `line-notification-messages`, `partner-docs` (reference) or additionally
 `basics`, `line-developers-console`, `line-login-sdks`, `line-ads-api`, `line-conversion-api` (docs).
 
@@ -47,8 +47,11 @@ python3 scripts/line_docs.py section "liff.getIDToken()" --product liff
 **Manual recipes** (when the script can't run):
 - *A guide page*: fetch the raw Markdown URL (your web-fetch tool, or `curl -sL <url>`), then cite the site URL.
 - *One endpoint / object in the Messaging API reference*: the raw file is ~700 KB - download once and grep
-  for the `### Heading` (titles match section 3 below), then read ~150 lines from there. Without a shell,
-  fetch the site URL with the anchor using your web-fetch tool and a pointed prompt.
+  for the section's `### Heading`, then read ~150 lines from there. Headings often differ from the anchors in
+  section 3 (`get-quota` is "Get the target limit for sending messages this month"): grep the docs for links
+  ending in `#<anchor>)` - the link text is usually the heading. Some headings repeat (`wh-text` and `f-text`
+  are both "Text"), so check the parent section. Without a shell, fetch the site URL with the anchor using
+  your web-fetch tool and a pointed prompt.
 - *Full-text search*: `git clone --depth 1 --filter=blob:none --sparse https://github.com/line/line-developers-docs-source`
   then `git sparse-checkout set docs/en` and grep.
 - *Exact schemas / enums*: LINE's OpenAPI specs (section 7) are authoritative for field names and types.
@@ -74,6 +77,7 @@ every English page; useful when an English page is ambiguous.
 | TLS requirements of the webhook source | `ssl-tls-spec-of-the-webhook-source` |
 | Sending messages (reply vs push vs multicast/narrowcast/broadcast) | `sending-messages` |
 | Retrying API requests safely (retry key) | `retrying-api-request` |
+| 429 errors: rate limit vs. not enough messages (quota, reservations, recipients) | `handling-http-429-errors`, `preventing-http-429-errors` |
 | Pricing and how messages are counted | `pricing` |
 | Message types overview | `message-types` |
 | Character counting (UTF-16, emoji) | `text-character-count` |
@@ -81,7 +85,7 @@ every English page; useful when an English page is ambiguous.
 | Flex Message Simulator tutorial | `using-flex-message-simulator` |
 | Actions (postback, message, uri, datetime picker, camera, clipboard, rich menu switch) | `actions` |
 | Quick replies | `using-quick-reply` |
-| Rich menus: overview / using / per-user / tab switching / playground | `rich-menus-overview`, `using-rich-menus`, `use-per-user-rich-menus`, `switch-rich-menus`, `try-rich-menu` |
+| Rich menus: overview / using / per-user / tab switching / hiding / playground | `rich-menus-overview`, `using-rich-menus`, `use-per-user-rich-menus`, `switch-rich-menus`, `stop-displaying-rich-menu`, `try-rich-menu` |
 | Group chats and multi-person chats | `group-chats` |
 | Getting user IDs (per-provider IDs!) | `getting-user-ids` |
 | User consent for profile info | `user-consent` |
@@ -105,7 +109,7 @@ Common specs: `common-specifications`, `domain-name` (api.line.me vs api-data.li
 `rate-limits-scope`, `status-codes`, `response-headers`, `error-responses`, `retry-api-request`,
 `retry-api-request-response`, `signature-validation`.
 
-| Area | Anchors (heading in the raw Markdown in parentheses when it differs) |
+| Area | Anchors (raw Markdown headings often differ - see the manual recipe in section 1) |
 |---|---|
 | Webhook settings | `set-webhook-endpoint-url`, `get-webhook-endpoint-information`, `test-webhook-endpoint` |
 | Webhook payload | `webhooks`, `webhook-event-objects`, `common-properties` |
@@ -126,8 +130,9 @@ Common specs: `common-specifications`, `domain-name` (api.line.me vs api-data.li
 
 ## 4. LIFF
 
-Check `release-notes` first when touching LIFF code: its top banner lists deprecated SDK versions (at the
-time of writing v2.20.0-v2.31.0, an XSS restricted on the platform around 2026-11-24 - update to v2.31.1+;
+Check `release-notes` first when touching LIFF code: its newest section warns about deprecated SDK versions
+(at the time of writing v2.20.0-v2.31.0, an XSS that LINE planned to restrict on the platform around
+2026-11-24 - update to v2.31.1+;
 details in `https://developers.line.biz/en/news/2026/10/20/liff-sdk-issue/` and `gotchas/liff-and-login.md`).
 
 Guides (`https://developers.line.biz/en/docs/liff/<page>/`): `overview`, `getting-started`,

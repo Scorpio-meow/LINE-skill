@@ -77,6 +77,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 
 - [`README.md`](/README.md) (bahasa Tionghoa Tradisional) adalah versi utama. Jika Anda mengubah isinya, perbarui juga versi bahasa lainnya; untuk bahasa yang tidak Anda kuasai, cukup catat di PR dan pengelola akan melengkapinya.
 - Catat perubahan yang penting di bagian `[Unreleased]` pada [`CHANGELOG.md`](/CHANGELOG.md), mengikuti format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
+- Jika Anda mengubah isi skill (termasuk `scripts/` dan `references/`), naikkan `metadata.version` di frontmatter [`SKILL.md`](/skills/line-dev/SKILL.md) (misalnya 1.0 → 1.1); `CHANGELOG.md` dan Agensi memakai nomor yang sama.
 
 ## Mengirim pull request
 

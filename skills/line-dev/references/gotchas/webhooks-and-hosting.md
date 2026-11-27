@@ -53,10 +53,10 @@ obvious later whether a 401 came from your code or from a gateway in front of it
 
 **Route by `event.type`, then `source.type` (user/group/room).** Events with a reply token: message,
 `messageEdited`, postback, follow, join, memberJoined. Without: unsend, unfollow, leave, memberLeft -
-anything you send for those is a billed push. Which events arrive in 1:1 vs group vs multi-person chats is
-tabled in `docs/messaging-api/receiving-messages/` (e.g. follow/unfollow are 1:1 only - unfollow means the
-user blocked you; join/leave/memberJoined/memberLeft are group/room only; edit events are group-only at the
-time of writing).
+anything you send for those is a push that counts toward the monthly quota. Which events arrive in 1:1 vs
+group vs multi-person chats is tabled in `docs/messaging-api/receiving-messages/` (e.g. follow/unfollow are
+1:1 only - unfollow means the user blocked you; join/leave/memberJoined/memberLeft are group/room only; edit
+events are group-only at the time of writing).
 
 **New event types and fields appear without notice** (`messageEdited` is newer than most tutorials).
 Ignore unknown `type`s and extra fields; don't use strict schemas that reject them.
@@ -79,7 +79,9 @@ Re-check: `docs/messaging-api/development-guidelines/#prohibiting-ip-address-res
 awaits slow work (LLM, DB, downloads, chains of LINE API calls - even per-message profile lookups) before
 responding. LINE counts a response slower than about 2 s (at the time of writing) as a failure and, if
 redelivery is enabled, sends the events again. Verify -> persist/enqueue -> return 200 -> process in the
-background. Re-check: `docs/messaging-api/check-webhook-error-statistics/`.
+background. The error statistics are off by default: turn on Error statistics aggregation on the console's
+Messaging API tab first, and errors from before that aren't shown.
+Re-check: `docs/messaging-api/check-webhook-error-statistics/`.
 
 **Fire-and-forget isn't durable.** `handle(events).catch(...)` without storage responds fast but loses
 events on crash/redeploy and nothing retries. For production, store first (DB row/queue), then process.

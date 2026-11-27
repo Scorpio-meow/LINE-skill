@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LINE Dev coverage</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .top { position: absolute; left: 96px; right: 96px; top: 170px; display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
+  .top .h1 { margin-top: 18px; font-size: 104px; white-space: nowrap; }
+  .top .lede { width: 470px; font-size: 25px; margin-bottom: 8px; }
+  .tbl { position: absolute; left: 96px; right: 96px; top: 382px; border-top: 3px solid var(--ink); }
+  .tr { display: grid; grid-template-columns: 92px 330px 1fr; align-items: baseline; padding: 17px 0 16px; border-bottom: 1px solid var(--rule); }
+  .tr .n { font: 600 19px var(--mono); color: var(--signal-ink); }
+  .tr .a { font-size: 31px; font-weight: 750; font-stretch: 82%; }
+  .tr .d { font-size: 24px; line-height: 1.35; color: var(--body); }
+  .tr .d code { font-size: 21px; color: var(--ink); background: var(--tint); padding: 1px 7px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="who"><img src="../line-dev-skill-logo.png" alt=""><b>LINE Dev</b><span>Agent Skill</span></div>
+    <div class="ref">Datasheet<em>02 / 05</em></div>
+  </header>
+
+  <div class="top">
+    <div>
+      <div class="kicker">What it knows</div>
+      <h1 class="h1">Where LINE bots quietly break.</h1>
+    </div>
+    <p class="lede">Eight places where a generic answer looks right and isn’t, and what the skill does instead.</p>
+  </div>
+
+  <div class="tbl">
+    <div class="tr"><span class="n">01</span><span class="a">Webhooks</span><span class="d">Checks <code>x-line-signature</code> on the raw body before parsing, answers fast, dedupes on <code>webhookEventId</code>.</span></div>
+    <div class="tr"><span class="n">02</span><span class="a">Reply vs push</span><span class="d">A reply token works once, within a minute. A push counts once per recipient.</span></div>
+    <div class="tr"><span class="n">03</span><span class="a">Delivery</span><span class="d">A 200 from push isn’t delivery: blocked or deleted users still get 200, so keep an in-app inbox.</span></div>
+    <div class="tr"><span class="n">04</span><span class="a">Group bots</span><span class="d">Listing member IDs needs a verified or premium account. The loading animation is 1:1 only.</span></div>
+    <div class="tr"><span class="n">05</span><span class="a">Mentions</span><span class="d">Builds textV2 from typed segments, never pasted text: up to 20 mentions, reply and push only.</span></div>
+    <div class="tr"><span class="n">06</span><span class="a">Rich menus</span><span class="d">Image ≤ 1 MB, chat bar text ≤ 14 characters, every tap area inside the menu. Not shown on LINE for PC.</span></div>
+    <div class="tr"><span class="n">07</span><span class="a">LIFF &amp; Login</span><span class="d">Verifies the ID token on the server and flags LIFF SDK v2.20.0–v2.31.0 (XSS, fixed in v2.31.1).</span></div>
+    <div class="tr"><span class="n">08</span><span class="a">LINE Notify</span><span class="d">Discontinued in 2025. Moves the notifications to a Messaging API bot instead.</span></div>
+  </div>
+
+  <footer class="foot"><span>github.com/Scorpio-meow/LINE-skill · MIT</span><span>Community project. Not affiliated with LY Corporation.</span></footer>
+</div>
+</body>
+</html>

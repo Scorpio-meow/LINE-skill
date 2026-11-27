@@ -22,10 +22,12 @@ channel holds a limited number of menus (1000), so clean up. Because nothing can
 confirm placeholder URLs/labels before going live.
 
 **Menu doesn't change for some users.** Priority: per-user (API) > default (API) > default set in LINE
-Official Account Manager. Default changes apply when the user re-opens the chat (up to about a minute);
-per-user links work only for friends. Re-check: `docs/messaging-api/rich-menus-overview/#rich-menu-display`.
+Official Account Manager. Default changes apply when the user re-opens the chat (an API default may take up
+to a minute); per-user links apply immediately and work only for friends.
+Re-check: `docs/messaging-api/rich-menus-overview/#rich-menu-display`.
 
-**Where rich menus don't show:** group chats, and LINE for PC (macOS/Windows). If desktop users or groups
+**Where rich menus don't show:** LINE for PC (macOS/Windows), and - observed, not stated in the docs - group
+chats. If desktop users or groups
 need an entry point, reply to any 1:1 message with a card that opens your LIFF app (free reply), and turn off
 the account's auto-reply so users don't get two answers.
 

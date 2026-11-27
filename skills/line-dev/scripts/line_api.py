@@ -120,7 +120,7 @@ class ApiResult:
 
 def request(method, url, token, body=None, content_type="application/json",
             extra_headers=None, timeout=30):
-    headers = {"User-Agent": "line-dev-skill/1.0"}
+    headers = {"User-Agent": "line-dev-skill"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     data = None
@@ -161,7 +161,10 @@ HINTS = {
     410: "Gone - the content has expired on the LINE Platform.",
     413: "Payload too large.",
     415: "Unsupported media type - rich menu images must be image/png or image/jpeg.",
-    429: "Too many requests - rate limit or the monthly message quota is exhausted ('You have reached your monthly limit.').",
+    429: "Too many requests - either the rate limit (wait and retry), or 'You have reached your monthly limit.': "
+         "not enough messages for this send - quota used up, messages reserved by another delivery still running, "
+         "or more recipients than messages left (run the quota command; see "
+         "docs/messaging-api/handling-http-429-errors/).",
 }
 
 
@@ -304,7 +307,8 @@ def send_with_retry(url, token, body, retry_key, retries, timeout):
             print(f"Already accepted earlier with this retry key (accepted request id: {accepted}). "
                   f"Not sent again.")
             return EXIT_OK
-        if res.ok or attempt >= retries or not (res.status >= 500 or res.status == 429):
+        retryable = res.status >= 500 or (res.status == 429 and b"monthly limit" not in res.body)
+        if res.ok or attempt >= retries or not retryable:
             break
         attempt += 1
         wait = 2 ** attempt
@@ -451,7 +455,7 @@ def cmd_webhook_test(args):
 def cmd_webhook_set(args):
     url = f"{API}/v2/bot/channel/webhook/endpoint"
     body = {"endpoint": args.url}
-    if not args.url.startswith("https://"):
+    if not args.url.startswith("https://") or len(args.url) > 500:
         err("The webhook URL must be HTTPS (max 500 characters).")
         return EXIT_USAGE
     if not args.yes:
@@ -766,7 +770,7 @@ def build_parser():
         s.add_argument("--no-validate", action="store_true", help="skip the validate call")
         s.add_argument("--notification-disabled", action="store_true", help="deliver silently")
         s.add_argument("--retry-key", help="reuse a specific X-Line-Retry-Key (UUID)")
-        s.add_argument("--retries", type=int, default=2, help="retries on 5xx/429 with the same key")
+        s.add_argument("--retries", type=int, default=2, help="retries on 5xx and rate-limit 429s with the same key")
 
     s = add("profile", "profile of a user who is a friend / messaged the bot")
     s.add_argument("user_id")

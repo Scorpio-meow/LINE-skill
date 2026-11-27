@@ -138,6 +138,14 @@ Copy-Item -Recurse -Force LINE-skill\skills\line-dev "$TARGET\"
 
 ChatGPT と Codex の skill は現在同期されないため、Codex を使う場合は別途インストールしてください。LINE API を直接操作するなら、自分の PC で Codex などのツールを使うことをおすすめします。
 
+### Agensi
+
+この skill は [Agensi](https://agensi.io/skills/line-dev) でも無料で公開しています。skill のページで「Copy prompt to install」を押し、コピーしたプロンプトを AI アシスタントに貼り付けると、Agensi に接続して skill をインストールします。Agensi コネクタに接続済みのアシスタントは、使うたびに Agensi から最新版を読み込みます。
+
+Agensi は skill を PC に保存せず、[利用規約](https://agensi.io/terms)でも保存は認められていません。そのため、ドキュメントの検索、API の操作、webhook のテストに使う `scripts/` のスクリプトはローカルにありません。この場合、skill の指示に従って AI アシスタントが Agensi からスクリプトを取得し、保存せずに標準入力（stdin）で Python に渡して実行します。この方法では JSON を `-` で標準入力から渡せないため、ファイルを指定するか引数に直接書いてください。LINE API をよく直接操作する場合は、上のいずれかの方法でインストールしてください。
+
+このリポジトリの更新は Agensi の審査を通ってから Agensi に反映されるため、最新の内容はこのリポジトリを基準にしてください。
+
 ### 更新と削除
 
 | インストール方法 | 更新 | 削除 |
@@ -147,6 +155,7 @@ ChatGPT と Codex の skill は現在同期されないため、Codex を使う�
 | Gemini CLI | 削除して再インストール | `gemini skills uninstall line-dev` |
 | 手動コピー | `LINE-skill` フォルダーで `git pull` を実行し、もう一度コピー | `line-dev` フォルダーを削除 |
 | Claude アプリ、ChatGPT | 古いものを削除して新しい ZIP をアップロード | Skills ページで削除 |
+| Agensi | 不要。使うたびに Agensi から最新版を読み込みます | PC に保存されないため不要 |
 
 ### 各ツールの公式ドキュメント
 

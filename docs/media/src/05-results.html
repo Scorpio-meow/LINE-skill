@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LINE Dev results</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .top { position: absolute; left: 96px; right: 96px; top: 170px; }
+  .top .h1 { margin-top: 18px; }
+  .top .lede { margin-top: 22px; width: 1500px; font-size: 25px; }
+  .units { position: absolute; left: 96px; right: 96px; top: 452px; border-top: 3px solid var(--ink); }
+  .ur { display: grid; grid-template-columns: 330px 1fr 190px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .ur .l { font-size: 30px; font-weight: 750; font-stretch: 82%; }
+  .ur .l small { display: block; margin-top: 4px; font: 400 16px var(--mono); color: var(--soft); }
+  .ur .cells { display: flex; gap: 4px; }
+  .ur .cells i { width: 20px; height: 44px; background: var(--ink); display: block; }
+  .ur .cells i.miss { background: transparent; box-shadow: inset 0 0 0 3px var(--signal); }
+  .ur.wo .cells i { background: #a7a191; }
+  .ur.wo .cells i.miss { background: transparent; }
+  .ur .v { text-align: right; font: 600 44px var(--mono); }
+  .ur .v small { font-size: 24px; color: var(--soft); }
+  .stats { position: absolute; left: 96px; right: 96px; top: 742px; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .st { padding: 0 40px 0 0; }
+  .st + .st { padding-left: 40px; border-left: 1px solid var(--rule); }
+  .st b { display: block; font-size: 92px; line-height: 0.95; font-weight: 800; font-stretch: 72%; }
+  .st b small { font-size: 46px; color: var(--soft); }
+  .st span { display: block; margin-top: 12px; font-size: 22px; line-height: 1.4; color: var(--body); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="who"><img src="../line-dev-skill-logo.png" alt=""><b>LINE Dev</b><span>Agent Skill</span></div>
+    <div class="ref">Datasheet<em>05 / 05</em></div>
+  </header>
+
+  <div class="top">
+    <div class="kicker">Test report</div>
+    <h1 class="h1">Tested on five real tasks.</h1>
+    <p class="lede">A webhook 401 on Supabase, group-bot spec questions, a broken rich menu, LIFF login and a group-bot code review. Same model (Claude Opus 5.5), graded blind, one run each: read it as a direction, not proof.</p>
+  </div>
+
+  <div class="units">
+    <div class="ur w"><span class="l">With the skill<small>checks passed</small></span><span class="cells" data-pass="47" data-total="49"></span><span class="v">47<small>/49</small></span></div>
+    <div class="ur wo"><span class="l">Without<small>gaps: LIFF, rich menu deploys</small></span><span class="cells" data-pass="44" data-total="49"></span><span class="v">44<small>/49</small></span></div>
+  </div>
+
+  <div class="stats">
+    <div class="st"><b>49<small>/49</small></b><span>After fixing the two misses and re-running those tasks</span></div>
+    <div class="st"><b>16<small>%</small></b><span>Faster on average with the skill, across the five tasks</span></div>
+    <div class="st"><b>60<small>/60</small></b><span>Trigger test: 10 prompts that should load it, 10 that shouldn’t, 3 runs each</span></div>
+  </div>
+
+  <footer class="foot"><span>github.com/Scorpio-meow/LINE-skill · MIT</span><span>Community project. Not affiliated with LY Corporation.</span></footer>
+</div>
+<script>
+  for (const row of document.querySelectorAll(".cells")) {
+    const pass = Number(row.dataset.pass);
+    const total = Number(row.dataset.total);
+    for (let i = 0; i < total; i++) {
+      const cell = document.createElement("i");
+      if (i >= pass) cell.className = "miss";
+      row.append(cell);
+    }
+  }
+</script>
+</body>
+</html>

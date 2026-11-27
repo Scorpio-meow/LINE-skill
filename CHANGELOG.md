@@ -1,8 +1,28 @@
 # 更新日誌
 
-這個專案所有值得注意的變更都會記錄在這裡。格式依循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵守[語意化版本](https://semver.org/lang/zh-TW/)。
+這個專案所有值得注意的變更都會記錄在這裡。格式依循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。版本號跟著 `skills/line-dev/SKILL.md` 的 `metadata.version` 走，Agensi 上的版本也用同一個號碼。
 
 ## [Unreleased]
+
+## [1.1] - 2026-11-27
+
+### Changed
+
+- README 六語版：Agensi 不允許存檔的說法附上[使用條款](https://agensi.io/terms)連結。
+- `line_api.py` 的 User-Agent 拿掉版本號，和 `line_docs.py` 一樣只送 `line-dev-skill`，調版本時不用再改腳本。
+- `doc-map.md`：手動查 API reference 時改成先找指向錨點的連結文字（錨點和標題常常不同）；補上 `handling-http-429-errors`、`preventing-http-429-errors`、`stop-displaying-rich-menu`；`line-login-v2` 註明已停用。
+- 「圖文選單在群組不顯示」改標為實務觀察（官方文件沒寫），第 02 張介紹圖拿掉這句。
+
+### Fixed
+
+- `SKILL.md`：從標準輸入執行腳本時，要求用加引號的 heredoc（bash 用 `<<'EOF'`，PowerShell 用 `@'...'@`），以免 shell 把腳本裡的反引號當指令執行、把 `$` 開頭的字當變數展開。
+- 429 `You have reached your monthly limit.`：踩坑清單和 `SKILL.md` 改成依三種原因處理（額度用完、其他發送暫時預留額度、收件人比剩餘額度多）；`line_api.py` 遇到這種 429 不再自動重試，錯誤提示一併更新。
+- URI action 上限改成 10,000 字元（1000 是 imagemap 和影片 `linkUri` 的上限）。
+- webhook 錯誤統計：補上要先開啟 Error statistics aggregation，開啟前的錯誤查不到。
+- 依官方文件改正：Get profile 的取得條件、`fileSize` 只有檔案訊息才有、`quoteToken` 只有部分訊息類型會回傳、只有 API 設的預設圖文選單才可能要等一分鐘、沒有回覆權杖的事件發送是「計入每月額度」而非「收費」；doc-map 的 LIFF 舊版限制改回「預計實施」。
+- `line_api.py webhook-set` 會檢查網址長度（最多 500 字元）；`webhook_tools.py` 的 image、sticker 範例補上 `markAsReadToken`。
+
+## [1.0] - 2026-11-04
 
 ### Added
 
@@ -13,11 +33,15 @@
 - 社群文件：貢獻指南、行為準則、安全政策、無障礙聲明（繁中、英、日、泰、印尼、韓文），以及 issue 與 PR 範本。
 - README 六語版新增「參與貢獻」段落，「內容」目錄樹補上 `.github/`。
 - `llms.txt`：給 AI 助理和爬蟲讀的專案索引，指向 SKILL.md、references、腳本、README 和評測資料。
+- 以 1.0 版免費上架到 [Agensi](https://agensi.io/skills/line-dev)。
+- `SKILL.md` 前置資料加上 `metadata.author` 和 `metadata.version`，並說明 skill 檔案不在磁碟上時（例如從 Agensi 載入）怎麼從標準輸入（stdin）執行腳本。
+- README 六語版新增「Agensi」安裝方式，「更新與移除」表格補上 Agensi；`llms.txt` 加上 Agensi 頁面的連結。
 
 ### Changed
 
 - LIFF 踩坑清單補上 LIFF SDK v2.20.0–v2.31.0 的 XSS 漏洞（CVE-2026-112148）與 2026-11-24 前後的外部瀏覽器使用限制：怎麼從 lockfile、CDN 路徑、自架 `sdk.js` 找出實際版本，依整合方式升級並重新部署，以及 v2.31.2 對 query 參數的行為變更；`doc-map.md` 同步更新，skill 描述加上 LINE Developers 通知信。
 - 翻譯檔改用 `_xx` 命名：README 與 `.github/` 的貢獻指南、行為準則、安全政策、無障礙聲明，英、日、泰、印尼、韓文版的檔名從 `README.en.md` 這類改為 `README_en.md`，站內連結一併更新。
+- 貢獻指南六語版加上規則：改了 skill 內容就調高 `SKILL.md` 的 `metadata.version`，`CHANGELOG.md` 和 Agensi 都用同一個版本號。
 
 ### Removed
 
