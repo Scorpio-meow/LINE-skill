@@ -4,7 +4,7 @@
 
 ## 支援的版本
 
-只修正最新版，也就是 `main` 分支。用舊版的話請先更新（更新方式見 [README](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/README.md#更新與移除)）。
+只修正最新版，也就是 `main` 分支。用舊版的話請先更新（更新方式見 [安裝指南](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/INSTALL.md#更新與移除)）。
 
 ## 回報漏洞
 

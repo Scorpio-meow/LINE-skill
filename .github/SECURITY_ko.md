@@ -4,7 +4,7 @@
 
 ## 지원 버전
 
-최신 버전, 즉 `main` 브랜치만 수정합니다. 이전 버전을 쓰고 있다면 먼저 업데이트하세요(업데이트 방법은 [README](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/README_ko.md#업데이트와-제거) 참고).
+최신 버전, 즉 `main` 브랜치만 수정합니다. 이전 버전을 쓰고 있다면 먼저 업데이트하세요(업데이트 방법은 [설치 가이드](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/INSTALL_ko.md#업데이트와-제거) 참고).
 
 ## 취약점 신고
 

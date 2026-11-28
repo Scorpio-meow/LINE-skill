@@ -21,7 +21,7 @@ issue や PR は、README にあるどの言語（繁體中文、English、日�
 
 大きめの変更（スクリプトの新しいコマンド、`SKILL.md` の手順の変更、gotcha ファイルの追加）は、作業が無駄にならないよう、先に issue で相談してください。
 
-## この skill の原則
+## skill の変更
 
 変更する前に [`skills/line-dev/SKILL.md`](/skills/line-dev/SKILL.md) を読んでください。PR は次の点に沿ってレビューします。
 
@@ -39,7 +39,7 @@ git clone https://github.com/Scorpio-meow/LINE-skill.git
 cd LINE-skill
 ```
 
-編集中のバージョンを AI ツールに直接読み込ませるには、skill フォルダーをツールの skill フォルダーにリンクします（インストール済みの `line-dev` は先に削除してください）。以下は Claude Code の例です。ほかのツールのフォルダーは [README](/README_ja.md#ツール別の-skill-フォルダー) を参照してください。
+編集中のバージョンを AI ツールに直接読み込ませるには、skill フォルダーをツールの skill フォルダーにリンクします（インストール済みの `line-dev` は先に削除してください）。以下は Claude Code の例です。ほかのツールのフォルダーは [インストールガイド](/INSTALL_ja.md#ツール別の-skill-フォルダー) を参照してください。
 
 macOS／Linux：
 
@@ -73,13 +73,13 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **`line_api.py` の書き込み系コマンドを変更した場合**：`--yes` を付けないときはリクエストを表示するだけで、実際には送信しないことを確認してください。本物のチャネルでテストするときは、自分のテスト用アカウントを使ってください。
 - **`SKILL.md` や gotchas を変更し、AI の動作に影響しうる場合**：[`evals/evals.json`](/evals/evals.json) の関連するテストシナリオを変更前と変更後に 1 回ずつ実行し、各シナリオの `expectations` と照らし合わせて採点して、合格数を PR に書いてください。方法は問いません。AI ツールに問題文を貼り付けて、人の目で照らし合わせて採点しても構いません。大きなトピックを新しく追加するときは、テストシナリオも一緒に追加してもらえると助かります。
 
-## ドキュメント
+## ドキュメントと翻訳
 
-- [`README.md`](/README.md)（繁体字中国語）がメインのバージョンです。その内容を変更したら、ほかの言語版も一緒に更新してください。書けない言語は PR にその旨を書いておけば、メンテナーが補います。
-- 注目すべき変更は [`CHANGELOG.md`](/CHANGELOG.md) の `[Unreleased]` に記録してください。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従います。
+- [`README.md`](/README.md) と [`INSTALL.md`](/INSTALL.md)（繁体字中国語）がメインのバージョンです。内容を変更したら、ほかの言語版も一緒に更新してください。書けない言語は PR にその旨を書いておけば、メンテナーが補います。
+- 注目すべき変更は [`CHANGELOG.md`](/CHANGELOG.md) の `[Unreleased]` ブロックに記録してください。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従います。
 - skill の内容（`scripts/` と `references/` を含む）を変えたら、[`SKILL.md`](/skills/line-dev/SKILL.md) のフロントマターにある `metadata.version` を上げてください（例：1.0 → 1.1）。`CHANGELOG.md` と Agensi でも同じ番号を使います。
 
-## Pull Request を送る
+## PR を送る
 
 - 1 つの PR で行うことは 1 つだけにしてください。変更が小さいほどレビューしやすくなります。
 - commit メッセージは [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) 形式で書き、skill 自体を変更するときは `line-dev` スコープを付けます。例：`fix(line-dev): 擋下 line_docs.py 的路徑穿越`、`docs: 更新評測結果`。説明はどの言語で書いても構いません。

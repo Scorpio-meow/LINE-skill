@@ -21,7 +21,7 @@ README가 제공되는 언어(繁體中文, English, 日本語, ไทย, Bahas
 
 큰 변경(새 스크립트 명령, `SKILL.md`의 흐름 조정, 새 함정 파일 추가)은 헛수고가 되지 않도록 먼저 issue를 열어 논의해 주세요.
 
-## 이 skill의 원칙
+## skill 수정하기
 
 변경하기 전에 [`skills/line-dev/SKILL.md`](/skills/line-dev/SKILL.md)를 먼저 읽어 주세요. PR은 다음 기준으로 리뷰합니다.
 
@@ -39,7 +39,7 @@ git clone https://github.com/Scorpio-meow/LINE-skill.git
 cd LINE-skill
 ```
 
-수정 중인 버전을 AI 도구가 바로 읽게 하려면 skill 폴더를 도구의 skill 폴더에 링크하세요(이미 설치된 `line-dev`는 먼저 제거). 아래는 Claude Code 예시이며, 다른 도구의 폴더는 [README](/README_ko.md#도구별-skill-폴더)를 참고하세요.
+수정 중인 버전을 AI 도구가 바로 읽게 하려면 skill 폴더를 도구의 skill 폴더에 링크하세요(이미 설치된 `line-dev`는 먼저 제거). 아래는 Claude Code 예시이며, 다른 도구의 폴더는 [설치 가이드](/INSTALL_ko.md#도구별-skill-폴더)를 참고하세요.
 
 macOS/Linux:
 
@@ -73,13 +73,13 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **`line_api.py`의 쓰기 명령을 바꿨다면**: `--yes` 없이는 요청만 출력하고 실제로 보내지 않는지 확인하세요. 실제 채널로 테스트할 때는 본인의 테스트 계정을 쓰세요.
 - **`SKILL.md`나 함정 문서를 바꿔 AI의 동작이 달라질 수 있다면**: [`evals/evals.json`](/evals/evals.json)에서 관련 시나리오를 골라 변경 전후로 한 번씩 실행하고, 각 시나리오의 `expectations`에 따라 채점해 통과 수를 PR에 적어 주세요. 방법은 자유이며, AI 도구에 시나리오를 붙여 넣고 사람이 직접 대조해 채점해도 됩니다. 큰 주제를 새로 추가할 때는 테스트 시나리오도 함께 추가해 주시면 좋습니다.
 
-## 문서
+## 문서와 번역
 
-- [`README.md`](/README.md)(번체 중국어)가 기준 버전입니다. 그 내용을 바꿨다면 다른 언어 버전도 함께 업데이트해 주세요. 모르는 언어는 PR에 적어 두면 메인테이너가 채워 넣습니다.
-- 주목할 만한 변경은 [`CHANGELOG.md`](/CHANGELOG.md)의 `[Unreleased]`에 기록해 주세요. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다.
+- [`README.md`](/README.md)와 [`INSTALL.md`](/INSTALL.md)(번체 중국어)가 기준 버전입니다. 내용을 바꿨다면 다른 언어 버전도 함께 업데이트해 주세요. 모르는 언어는 PR에 적어 두면 메인테이너가 채워 넣습니다.
+- 주목할 만한 변경은 [`CHANGELOG.md`](/CHANGELOG.md)의 `[Unreleased]` 블록에 기록해 주세요. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다.
 - skill 내용(`scripts/`와 `references/` 포함)을 바꾸면 [`SKILL.md`](/skills/line-dev/SKILL.md) 프런트매터의 `metadata.version`을 올리세요(예: 1.0 → 1.1). `CHANGELOG.md`와 Agensi에서도 같은 번호를 씁니다.
 
-## Pull Request 보내기
+## PR 보내기
 
 - PR 하나에는 한 가지 일만 담아 주세요. 변경이 작을수록 리뷰하기 쉽습니다.
 - commit 메시지는 [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식을 따르고, skill 자체를 고칠 때는 `line-dev` 범위(scope)를 붙입니다. 예: `fix(line-dev): 擋下 line_docs.py 的路徑穿越`, `docs: 更新評測結果`. 설명은 어떤 언어로 써도 됩니다.

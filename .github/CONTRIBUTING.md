@@ -21,7 +21,7 @@
 
 較大的改動（新腳本指令、調整 `SKILL.md` 的流程、新增 gotcha 檔）請先開 issue 討論，避免白做工。
 
-## 這個 skill 的原則
+## 修改 skill
 
 改動前請先讀過 [`skills/line-dev/SKILL.md`](/skills/line-dev/SKILL.md)。PR 會依下面幾點審查：
 
@@ -39,7 +39,7 @@ git clone https://github.com/Scorpio-meow/LINE-skill.git
 cd LINE-skill
 ```
 
-想讓 AI 工具直接讀到你正在改的版本，把 skill 資料夾連結到工具的 skill 資料夾（先移除已安裝的 `line-dev`）。以 Claude Code 為例，其他工具的資料夾見 [README](/README.md#各工具的-skill-資料夾)：
+想讓 AI 工具直接讀到你正在改的版本，把 skill 資料夾連結到工具的 skill 資料夾（先移除已安裝的 `line-dev`）。以 Claude Code 為例，其他工具的資料夾見 [安裝指南](/INSTALL.md#各工具的-skill-資料夾)：
 
 macOS／Linux：
 
@@ -73,13 +73,13 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **改了 `line_api.py` 的寫入類指令**：確認沒加 `--yes` 時只印出請求，不會真的送出。要對真的 channel 測試，請用自己的測試帳號。
 - **改了 `SKILL.md` 或 gotchas、可能影響 AI 的行為**：用 [`evals/evals.json`](/evals/evals.json) 裡相關的題目，在改動前後各跑一次，對照每題的 `expectations` 評分，把通過數寫在 PR 裡。方法不限，在 AI 工具裡貼題目、人工對照評分也可以。新增一大塊主題時，歡迎一併新增評測題目。
 
-## 文件
+## 文件與翻譯
 
-- [`README.md`](/README.md)（繁中）是主要版本。改了它的內容，請一併更新其他語言版本；不會的語言就在 PR 裡註明，由維護者補上。
-- 值得注意的改動請記在 [`CHANGELOG.md`](/CHANGELOG.md) 的 `[Unreleased]`，格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。
+- [`README.md`](/README.md) 和 [`INSTALL.md`](/INSTALL.md)（繁中）是主要版本。改了內容，請一併更新其他語言版本；不會的語言就在 PR 裡註明，由維護者補上。
+- 值得注意的改動請記在 [`CHANGELOG.md`](/CHANGELOG.md) 的 `[Unreleased]` 區塊，格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。
 - 改了 skill 內容（包括 `scripts/` 和 `references/`）就調高 [`SKILL.md`](/skills/line-dev/SKILL.md) 前置資料的 `metadata.version`（例如 1.0 → 1.1），`CHANGELOG.md` 和 Agensi 都用同一個版本號。
 
-## 提交 Pull Request
+## 提交 PR
 
 - 一個 PR 只做一件事，改動越小越好審查。
 - commit 訊息用 [Conventional Commits](https://www.conventionalcommits.org/zh-hant/v1.0.0/) 格式，改 skill 本身時加上 `line-dev` 範圍，例如 `fix(line-dev): 擋下 line_docs.py 的路徑穿越`、`docs: 更新評測結果`。說明用哪種語言都可以。

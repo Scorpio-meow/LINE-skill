@@ -21,7 +21,7 @@ You can open issues and PRs in any language the README comes in (繁體中文, E
 
 For larger changes (new script commands, changes to the flow in `SKILL.md`, new gotcha files), please open an issue to discuss first so no work goes to waste.
 
-## Principles of this skill
+## Changing the skill
 
 Please read [`skills/line-dev/SKILL.md`](/skills/line-dev/SKILL.md) before making changes. PRs are reviewed against these points:
 
@@ -39,7 +39,7 @@ git clone https://github.com/Scorpio-meow/LINE-skill.git
 cd LINE-skill
 ```
 
-To have your AI tool read the version you're editing directly, link the skill folder into the tool's skill folder (remove any installed `line-dev` first). Claude Code is shown here; for other tools' folders, see the [README](/README_en.md#skill-folders-by-tool):
+To have your AI tool read the version you're editing directly, link the skill folder into the tool's skill folder (remove any installed `line-dev` first). Claude Code is shown here; for other tools' folders, see the [installation guide](/INSTALL_en.md#skill-folders-by-tool):
 
 macOS/Linux:
 
@@ -73,13 +73,13 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Changed a write command in `line_api.py`**: confirm that without `--yes` it only prints the request and doesn't actually send it. To test against a real channel, use your own test account.
 - **Changed `SKILL.md` or the gotchas in a way that may affect the AI's behavior**: run the relevant scenarios in [`evals/evals.json`](/evals/evals.json) once before and once after the change, grade each against its `expectations`, and put the pass counts in the PR. Any method works; pasting the scenarios into an AI tool and grading by hand is fine. If you add a large new topic, you're welcome to add eval scenarios too.
 
-## Documentation
+## Docs and translations
 
-- [`README.md`](/README.md) (Traditional Chinese) is the primary version. If you change its content, please update the other language versions as well; for languages you don't know, say so in the PR and the maintainer will fill them in.
-- Record notable changes under `[Unreleased]` in [`CHANGELOG.md`](/CHANGELOG.md), following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+- [`README.md`](/README.md) and [`INSTALL.md`](/INSTALL.md) (Traditional Chinese) are the primary versions. If you change their content, please update the other language versions as well; for languages you don't know, say so in the PR and the maintainer will fill them in.
+- Record notable changes in the `[Unreleased]` block of [`CHANGELOG.md`](/CHANGELOG.md), following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When you change the skill's content (`scripts/` and `references/` included), raise `metadata.version` in the [`SKILL.md`](/skills/line-dev/SKILL.md) frontmatter (for example 1.0 → 1.1); `CHANGELOG.md` and Agensi use the same number.
 
-## Submitting a pull request
+## Submitting a PR
 
 - One PR does one thing; the smaller the change, the easier it is to review.
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format, adding the `line-dev` scope when you change the skill itself, e.g. `fix(line-dev): 擋下 line_docs.py 的路徑穿越` or `docs: 更新評測結果`. The description can be in any language.

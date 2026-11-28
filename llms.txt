@@ -27,7 +27,8 @@ Key concepts:
 
 ## Usage
 
-- [README](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/README_en.md): Installation with `bunx skills`, each tool's own installer or by hand for Claude Code, the Claude apps, ChatGPT, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI, Google Antigravity, Devin Desktop, OpenCode, Cline, Kiro, JetBrains Junie and Roo Code, plus updating and removing, and script examples
+- [README](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/README_en.md): Quick start with `bunx skills`, script examples, project structure and safety design
+- [Installation guide](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/INSTALL_en.md): Installation with each tool's own installer or by hand for Claude Code, the Claude apps, ChatGPT, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI, Google Antigravity, Devin Desktop, OpenCode, Cline, Kiro, JetBrains Junie and Roo Code, plus updating and removing
 - [Agensi listing](https://agensi.io/skills/line-dev): The same skill on the Agensi marketplace, free; updates appear there after Agensi approves them
 
 ## Evaluation

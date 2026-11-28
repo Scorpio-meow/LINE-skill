@@ -1,8 +1,20 @@
-# 更新日誌
+# 變更記錄
 
-這個專案所有值得注意的變更都會記錄在這裡。格式依循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。版本號跟著 `skills/line-dev/SKILL.md` 的 `metadata.version` 走，Agensi 上的版本也用同一個號碼。
+本專案的重要變動都記在這裡，格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。版本號跟著 `skills/line-dev/SKILL.md` 的 `metadata.version` 走，Agensi 上的版本也用同一個號碼。
 
 ## [Unreleased]
+
+### Added
+
+- `.github/SUPPORT.md`（六語）：問題該去哪裡問、哪裡回報。
+- `.gitattributes`：文字檔一律用 LF，圖片標成 binary。
+
+### Changed
+
+- 安裝說明從 README 搬到新的 `INSTALL.md`（六語），README 只留快速開始和連結。
+- 「更新與移除」補上 Codex、Copilot CLI、Kiro，並說明 Codex 安裝器會裝到 `~/.codex/skills/`。
+- 安裝指南補上 Copilot CLI 只登記位置（clone 的資料夾要留著），以及 Kiro 匯入後要確認 `scripts/`、`references/` 有沒有帶上。
+- PR 範本加上「依據」一節，和 Threads-skill 的範本同樣是變更內容、修改範圍、依據、測試方式、檢查清單。
 
 ## [1.1] - 2026-11-27
 

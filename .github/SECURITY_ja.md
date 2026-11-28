@@ -4,7 +4,7 @@
 
 ## サポート対象のバージョン
 
-修正するのは最新版、つまり `main` ブランチだけです。古いバージョンを使っている場合は、まず更新してください（更新方法は [README](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/README_ja.md#更新と削除) を参照）。
+修正するのは最新版、つまり `main` ブランチだけです。古いバージョンを使っている場合は、まず更新してください（更新方法は [インストールガイド](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/INSTALL_ja.md#更新と削除) を参照）。
 
 ## 脆弱性の報告
 

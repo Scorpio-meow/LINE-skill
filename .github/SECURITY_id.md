@@ -4,7 +4,7 @@
 
 ## Versi yang didukung
 
-Perbaikan hanya dilakukan untuk versi terbaru, yaitu branch `main`. Jika Anda memakai versi lama, perbarui dulu (caranya ada di [README](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/README_id.md#memperbarui-dan-menghapus)).
+Perbaikan hanya dilakukan untuk versi terbaru, yaitu branch `main`. Jika Anda memakai versi lama, perbarui dulu (caranya ada di [panduan pemasangan](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/INSTALL_id.md#memperbarui-dan-menghapus)).
 
 ## Melaporkan celah keamanan
 

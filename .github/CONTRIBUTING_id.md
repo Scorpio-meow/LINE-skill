@@ -21,7 +21,7 @@ Anda boleh membuka issue atau PR dalam bahasa apa pun yang tersedia untuk README
 
 Untuk perubahan yang lebih besar (perintah skrip baru, mengubah alur di `SKILL.md`, menambah file jebakan baru), buka issue untuk berdiskusi terlebih dahulu agar usaha Anda tidak sia-sia.
 
-## Prinsip skill ini
+## Mengubah skill
 
 Sebelum mengubah apa pun, baca dulu [`skills/line-dev/SKILL.md`](/skills/line-dev/SKILL.md). PR akan ditinjau berdasarkan poin-poin berikut:
 
@@ -39,7 +39,7 @@ git clone https://github.com/Scorpio-meow/LINE-skill.git
 cd LINE-skill
 ```
 
-Agar alat AI langsung membaca versi yang sedang Anda ubah, buat tautan dari folder skill ini ke folder skill alat tersebut (hapus dulu `line-dev` yang sudah terpasang). Contoh di bawah untuk Claude Code; folder untuk alat lain ada di [README](/README_id.md#folder-skill-per-alat):
+Agar alat AI langsung membaca versi yang sedang Anda ubah, buat tautan dari folder skill ini ke folder skill alat tersebut (hapus dulu `line-dev` yang sudah terpasang). Contoh di bawah untuk Claude Code; folder untuk alat lain ada di [panduan pemasangan](/INSTALL_id.md#folder-skill-per-alat):
 
 macOS/Linux:
 
@@ -73,13 +73,13 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Jika mengubah perintah tulis di `line_api.py`**: pastikan tanpa `--yes` perintah hanya mencetak permintaan dan tidak benar-benar mengirim. Untuk menguji dengan channel sungguhan, gunakan akun uji milik Anda sendiri.
 - **Jika mengubah `SKILL.md` atau file jebakan (gotchas) sehingga bisa memengaruhi perilaku AI**: jalankan skenario yang relevan dari [`evals/evals.json`](/evals/evals.json) masing-masing sekali sebelum dan sesudah perubahan, nilai berdasarkan `expectations` tiap skenario, lalu tulis jumlah yang lulus di PR. Caranya bebas; menempelkan skenario ke alat AI lalu menilainya secara manual juga boleh. Jika menambahkan topik besar baru, silakan sekalian tambahkan skenario uji.
 
-## Dokumentasi
+## Dokumentasi dan terjemahan
 
-- [`README.md`](/README.md) (bahasa Tionghoa Tradisional) adalah versi utama. Jika Anda mengubah isinya, perbarui juga versi bahasa lainnya; untuk bahasa yang tidak Anda kuasai, cukup catat di PR dan pengelola akan melengkapinya.
-- Catat perubahan yang penting di bagian `[Unreleased]` pada [`CHANGELOG.md`](/CHANGELOG.md), mengikuti format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
+- [`README.md`](/README.md) dan [`INSTALL.md`](/INSTALL.md) (bahasa Tionghoa Tradisional) adalah versi utama. Jika Anda mengubah isinya, perbarui juga versi bahasa lainnya; untuk bahasa yang tidak Anda kuasai, cukup catat di PR dan pengelola akan melengkapinya.
+- Catat perubahan yang penting di blok `[Unreleased]` pada [`CHANGELOG.md`](/CHANGELOG.md), mengikuti format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Jika Anda mengubah isi skill (termasuk `scripts/` dan `references/`), naikkan `metadata.version` di frontmatter [`SKILL.md`](/skills/line-dev/SKILL.md) (misalnya 1.0 → 1.1); `CHANGELOG.md` dan Agensi memakai nomor yang sama.
 
-## Mengirim pull request
+## Mengirim PR
 
 - Satu PR untuk satu hal saja; makin kecil perubahannya, makin mudah ditinjau.
 - Gunakan format [Conventional Commits](https://www.conventionalcommits.org/id/v1.0.0/) untuk pesan commit, dan tambahkan scope `line-dev` saat mengubah skill itu sendiri, misalnya `fix(line-dev): 擋下 line_docs.py 的路徑穿越` atau `docs: 更新評測結果`. Deskripsinya boleh ditulis dalam bahasa apa pun.

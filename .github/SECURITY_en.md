@@ -4,7 +4,7 @@
 
 ## Supported versions
 
-Only the latest version, the `main` branch, gets fixes. If you're on an older version, please update first (see the [README](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/README_en.md#updating-and-removing) for how).
+Only the latest version, the `main` branch, gets fixes. If you're on an older version, please update first (see the [installation guide](https://github.com/Scorpio-meow/LINE-skill/blob/HEAD/INSTALL_en.md#updating-and-removing) for how).
 
 ## Reporting a vulnerability
 
