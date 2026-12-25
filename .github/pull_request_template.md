@@ -24,4 +24,4 @@
 - [ ] 腳本仍只用 Python 3.8+ 標準函式庫，寫入類操作仍預設 dry-run / Scripts stay stdlib-only on Python 3.8+, writes stay dry-run by default
 - [ ] 新增或修改的 LINE 規格都附官方出處，會變動的數字標上查證時間 / New or changed LINE facts cite official docs; volatile numbers are dated
 - [ ] 已在 `CHANGELOG.md` 的 `[Unreleased]` 區塊記錄（如果需要）/ Updated `CHANGELOG.md` if needed
-- [ ] 改了 `README.md` 的話，已同步其他語言版本，或在上面註明需要翻譯 / Synced README translations, or noted that they need updating
+- [ ] 改了繁中文件的話，已同步其他語言版本，或在上面註明需要翻譯 / Synced the translations, or noted that they need updating

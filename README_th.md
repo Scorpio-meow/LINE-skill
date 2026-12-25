@@ -2,111 +2,72 @@
 
 [繁體中文](README.md) | [English](README_en.md) | [日本語](README_ja.md) | **ไทย** | [Bahasa Indonesia](README_id.md) | [한국어](README_ko.md)
 
-Agent Skill สำหรับผู้ช่วยเขียนโค้ด AI: **`line-dev`** ช่วยให้ Claude, Codex, GitHub Copilot, Cursor, Gemini CLI และเครื่องมืออื่น ๆ ทำงานกับแพลตฟอร์ม LINE ได้แม่นยำขึ้น ทั้งการพัฒนา การดีบัก และการใช้งานจริง ครอบคลุม webhook ของ Messaging API, ข้อความ reply/push และโควตาข้อความ, Flex Message, ริชเมนู (Rich Menu), บอทในแชทกลุ่ม, LIFF, LINE MINI App, LINE Login, การส่งแบบเจาะกลุ่มเป้าหมาย และสถิติข้อความ ใช้รูปแบบเปิด [Agent Skills](https://agentskills.io) (โฟลเดอร์หนึ่งโฟลเดอร์พร้อมไฟล์ `SKILL.md`) เครื่องมือใดที่รองรับรูปแบบนี้ก็ใช้ได้
+Agent Skill สำหรับผู้ช่วยเขียนโค้ด AI: **`line-dev`** ช่วยให้ Claude, Codex, GitHub Copilot, Cursor, Gemini CLI และเครื่องมือลักษณะเดียวกันพัฒนา ดีบัก และใช้งานแพลตฟอร์ม LINE ได้แม่นยำขึ้น ครอบคลุม webhook ของ Messaging API, ข้อความ reply/push และโควตาข้อความ, Flex Message, ริชเมนู (Rich Menu), บอทในแชทกลุ่ม, LIFF, LINE MINI App, LINE Login, การส่งแบบเจาะกลุ่มเป้าหมาย และสถิติข้อความ ใช้ได้กับทุกเครื่องมือที่รองรับรูปแบบเปิด [Agent Skills](https://agentskills.io)
 
-- **ตรวจสเปกกับเอกสารทางการแบบเรียลไทม์เสมอ**: skill นี้ไม่ได้แนบสำเนาเอกสารมาด้วย มีเพียงดัชนี "หัวข้อ → URL ทางการ" และสคริปต์สำหรับค้นหา เมื่อต้องใช้ตัวเลข ข้อจำกัด หรือราคา AI จะค้นจากไฟล์ markdown ต้นฉบับทางการบน GitHub (แหล่งที่ developers.line.biz ซิงก์มา) ทันที และแนบแหล่งอ้างอิงจาก developers.line.biz
-- **รายการกับดักจากการใช้งานจริง**: ต้องตรวจลายเซ็นด้วย raw body, ต้องตอบ webhook ภายในประมาณ 2 วินาที, reply token ใช้ได้ครั้งเดียวและหมดอายุเร็ว, การ push เข้ากลุ่มนับตามจำนวนสมาชิก, บัญชีที่ยังไม่ผ่านการยืนยันดึงรายชื่อสมาชิกกลุ่มไม่ได้, วิธีเขียนและ escape การ mention ใน textV2, ข้อจำกัดขนาดและ URI ของ Flex, ข้อจำกัดรูปภาพและลำดับความสำคัญของริชเมนู, การหมดอายุของ ID token ใน LIFF และการตรวจสอบฝั่งเซิร์ฟเวอร์, userId ไม่ตรงกันเมื่อต่าง provider, LIFF SDK รุ่นเก่าที่ถูกบล็อก, token ของ service message ใน MINI App ที่เปลี่ยนทุกครั้งที่ส่ง, narrowcast ที่ตอบ 202 แต่ไม่มีใครได้รับ… ทุกข้อเขียนในรูปแบบ "อาการ → สาเหตุ → วิธีแก้ → หน้าเอกสารทางการ"
-- **เรียกใช้ LINE API ได้โดยตรง**: มีสคริปต์ที่ใช้เพียงไลบรารีมาตรฐานของ Python คำสั่งที่เขียนข้อมูลจะทำแค่ dry-run เป็นค่าเริ่มต้น และจะทำงานจริงเมื่อยืนยันแล้วเติม `--yes` เท่านั้น token/secret อ่านจากตัวแปรสภาพแวดล้อมหรือ `.env` เท่านั้น และจะไม่ถูกพิมพ์ออกมา
+- **ตรวจสเปกแบบเรียลไทม์**: ตัวเลข ข้อจำกัด และราคา จะค้นจาก[ไฟล์ markdown ต้นฉบับ](https://github.com/line/line-developers-docs-source)ทางการของ LINE ในตอนนั้นเลย (ซึ่งอนุญาตให้เครื่องมือ AI ใช้งานไว้อย่างชัดเจน) พร้อมลิงก์ไปยัง [developers.line.biz](https://developers.line.biz/) skill มีแค่ดัชนีและสคริปต์ค้นหา ไม่แนบสำเนาเอกสาร
+- **กับดักจากการใช้งานจริง**: เช่น ต้องตรวจลายเซ็นด้วย raw body, reply token ใช้ได้ครั้งเดียว, การ push เข้ากลุ่มนับตามจำนวนสมาชิก และ narrowcast อาจตอบ 202 แต่ไม่มีใครได้รับ แต่ละข้อบอกอาการ สาเหตุ วิธีแก้ และหน้าเอกสารทางการ
+- **เรียกใช้ LINE API ได้โดยตรง**: คำสั่งที่เขียนข้อมูลจะทำแค่ dry-run เป็นค่าเริ่มต้น และทำงานจริงเมื่อเติม `--yes` เท่านั้น
 
 > โปรเจกต์นี้ไม่ใช่โปรเจกต์อย่างเป็นทางการของ LY Corporation และ LINE เป็นเครื่องหมายการค้าของ LY Corporation
 
 ## เริ่มต้นอย่างรวดเร็ว
 
-ติดตั้งได้ด้วยคำสั่ง [`skills`](https://github.com/vercel-labs/skills) เพียงบรรทัดเดียว คำสั่งนี้จะตรวจหาเครื่องมือ AI ในเครื่องของคุณแล้ววาง skill ไว้ในโฟลเดอร์ที่ตรงกัน:
+ติดตั้งด้วย [`skills`](https://github.com/vercel-labs/skills) ซึ่งจะตรวจหาเครื่องมือ AI ในเครื่องของคุณ แล้ววาง skill ไว้ในโฟลเดอร์ที่ตรงกัน:
 
 ```bash
 bunx skills add Scorpio-meow/LINE-skill --skill line-dev -g
 ```
 
-- `-g` ติดตั้งไว้ในโฮมไดเรกทอรี (ใช้ได้ทุกโปรเจกต์) ถ้าไม่ใส่ `-g` จะติดตั้งเฉพาะโปรเจกต์ปัจจุบัน
-- ถ้าต้องการติดตั้งให้เฉพาะบางเครื่องมือ ให้เพิ่ม `-a` เช่น `-a claude-code -a codex` ดูค่าของแต่ละเครื่องมือได้จาก[ตารางในคู่มือการติดตั้ง](INSTALL_th.md#โฟลเดอร์-skill-ของแต่ละเครื่องมือ)
-- ถ้าไม่มี [Bun](https://bun.sh) ให้เปลี่ยน `bunx` เป็น `npx` ได้
+- ถ้าไม่มี [Bun](https://bun.sh): เปลี่ยน `bunx` เป็น `npx`
+- ติดตั้งเฉพาะโปรเจกต์ปัจจุบัน: ตัด `-g` ออก
+- ติดตั้งให้เฉพาะบางเครื่องมือ: เพิ่ม `-a` เช่น `-a claude-code -a codex` ดูค่าของแต่ละเครื่องมือได้ใน[คู่มือการติดตั้ง](INSTALL_th.md#โฟลเดอร์-skill-ของแต่ละเครื่องมือ)
 
-หลังติดตั้งแล้ว skill จะทำงานโดยอัตโนมัติเมื่อถามเรื่องการพัฒนาบน LINE เช่น:
+หลังติดตั้งแล้ว skill จะทำงานเองเมื่อคุณถามเรื่องการพัฒนาบน LINE เช่น:
 
 > reply token ของ LINE bot หมดอายุภายในเวลาเท่าไร?
 
-ถ้าโหลด skill แล้ว คำตอบจะตรวจสอบกับเอกสารทางการก่อนและแนบลิงก์ developers.line.biz มาด้วย ครั้งแรกที่รันสคริปต์ เครื่องมือส่วนใหญ่จะขออนุญาตรันคำสั่งหรือเชื่อมต่อเครือข่ายก่อน
+ถ้าโหลด skill แล้ว คำตอบจะแนบลิงก์ developers.line.biz ครั้งแรกที่รันสคริปต์ เครื่องมือส่วนใหญ่จะขออนุญาตรันคำสั่งหรือเชื่อมต่อเครือข่ายก่อน
 
-## การติดตั้ง
-
-วิธีติดตั้งกับเครื่องมืออื่น การติดตั้งเอง แอป Claude, ChatGPT, Agensi รวมถึงการอัปเดตและการลบ ดูได้ที่[คู่มือการติดตั้ง](INSTALL_th.md)
+การติดตั้งแบบแมนนวล แอป Claude, ChatGPT, Agensi รวมถึงการอัปเดตและการลบ ดูได้ที่[คู่มือการติดตั้ง](INSTALL_th.md)
 
 ## การใช้สคริปต์
 
-skill จะเรียกสคริปต์เหล่านี้เอง แต่คุณก็รันเองได้ ต้องใช้ Python 3.8 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจใด ๆ (บน Windows ใช้ `python` หรือ `py -3`)
+skill จะรันสคริปต์เหล่านี้เอง แต่คุณก็ใช้เองได้ ต้องใช้ Python 3.8 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจ (บน Windows ใช้ `python` หรือ `py -3`)
 
 ```bash
-# ค้นเอกสารทางการ (ดึงแบบเรียลไทม์ แคชไว้ 1 วัน ค้นแบบเต็มข้อความได้เมื่อมี git)
-python3 skills/line-dev/scripts/line_docs.py search "loading animation"
-python3 skills/line-dev/scripts/line_docs.py section "Send push message"
-python3 skills/line-dev/scripts/line_docs.py page messaging-api/pricing --grep count
+cd skills/line-dev/scripts
 
-# Messaging API: ใส่ token ในตัวแปรสภาพแวดล้อม หรือใช้ --env-file ชี้ไปที่ .env ของโปรเจกต์
+# ค้นเอกสารทางการ (แคชไว้ 1 วัน ค้นแบบเต็มข้อความต้องมี git)
+python3 line_docs.py search "loading animation"
+python3 line_docs.py section "Send push message"
+python3 line_docs.py page messaging-api/pricing --grep count
+
+# เรียกใช้ Messaging API (อ่าน token จาก .env ด้วย --env-file ก็ได้)
 export LINE_CHANNEL_ACCESS_TOKEN=...
-python3 skills/line-dev/scripts/line_api.py info                     # ข้อมูลบอท
-python3 skills/line-dev/scripts/line_api.py quota                    # โควตาและการใช้งานเดือนนี้
-python3 skills/line-dev/scripts/line_api.py validate push card.json  # ตรวจรูปแบบข้อความโดยไม่ส่งจริง
-python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "ทดสอบ"        # dry-run: แค่แสดงว่าจะส่งอะไร
-python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "ทดสอบ" --yes  # ส่งจริง
-python3 skills/line-dev/scripts/line_api.py richmenu-validate menu.json --image menu.png
-python3 skills/line-dev/scripts/line_api.py richmenu-deploy menu.json menu.png --default        # dry-run
-python3 skills/line-dev/scripts/line_api.py followers                # จำนวนเพื่อน การเข้าถึง และการบล็อก
-python3 skills/line-dev/scripts/line_api.py narrowcast-status REQUEST_ID  # ความคืบหน้าของ narrowcast หรือสาเหตุที่ล้มเหลว
-python3 skills/line-dev/scripts/line_api.py webhook-test
+python3 line_api.py quota                                         # โควตาและการใช้งานเดือนนี้
+python3 line_api.py push --to Uxxxx --text "ทดสอบ"                  # dry-run: แค่แสดงว่าจะส่งอะไร
+python3 line_api.py push --to Uxxxx --text "ทดสอบ" --yes            # ส่งจริง
+python3 line_api.py richmenu-deploy menu.json menu.png --default  # dry-run: เผยแพร่ริชเมนู
 
-# ดีบัก webhook: ใส่ secret ในตัวแปรสภาพแวดล้อม
+# ทดสอบ webhook
 export LINE_CHANNEL_SECRET=...
-python3 skills/line-dev/scripts/webhook_tools.py selftest http://localhost:3000/webhook
-python3 skills/line-dev/scripts/webhook_tools.py simulate http://localhost:3000/webhook postback --source group
-python3 skills/line-dev/scripts/webhook_tools.py sample memberJoined
+python3 webhook_tools.py selftest http://localhost:3000/webhook
+python3 webhook_tools.py simulate http://localhost:3000/webhook postback --source group
 ```
 
-`selftest` จะส่งคำขอ 4 ครั้งตามลำดับ ได้แก่ Verify ของ Console (`events` ว่าง), อีเวนต์ที่ลายเซ็นถูกต้อง, ลายเซ็นผิด และไม่มีลายเซ็น พร้อมตรวจว่าการตอบกลับเกินเวลาหมดอายุ 2 วินาทีของ LINE หรือไม่
-
-## โครงสร้างโปรเจกต์
-
-```
-skills/line-dev/
-├── SKILL.md                      # คำอธิบายหลัก (สำหรับ AI อ่าน, ภาษาอังกฤษ)
-├── references/
-│   ├── doc-map.md                # ดัชนีเอกสารทางการ: กฎของ URL, รายการหน้า, anchor ของ API reference, OpenAPI, หน้าสถานะ, ประกาศยุติการให้บริการ
-│   └── gotchas/                  # กับดักจากการใช้งานจริงและแพตเทิร์นการออกแบบ แยกไฟล์ตามหัวข้อ AI อ่านเฉพาะที่ต้องใช้
-│       ├── webhooks-and-hosting.md
-│       ├── messaging.md
-│       ├── groups-and-mentions.md
-│       ├── rich-menus.md
-│       ├── liff-and-login.md
-│       ├── mini-app.md
-│       ├── audiences-and-insights.md
-│       └── security-and-architecture.md
-└── scripts/
-    ├── line_docs.py              # ค้นเอกสารทางการแบบเรียลไทม์: ค้นแบบเต็มข้อความ, ดึงส่วนของ API reference, ดึงหน้าคู่มือ (พร้อม URL ที่อ้างอิงได้)
-    ├── line_api.py               # CLI สำหรับ Messaging API (dry-run ก่อนเสมอ)
-    └── webhook_tools.py          # คำนวณ/ตรวจลายเซ็น, จำลอง LINE ยิง webhook, selftest ในคำสั่งเดียว
-evals/                            # สถานการณ์ทดสอบที่ใช้พัฒนา skill นี้
-.github/                          # เอกสารชุมชน (แนวทางการมีส่วนร่วม, จรรยาบรรณ, นโยบายความปลอดภัย, คำแถลงด้านการเข้าถึง, การขอความช่วยเหลือ) และเทมเพลต issue/PR
-```
+`selftest` จะส่งคำขอ 4 แบบ (Verify ของ Console ที่ `events` ว่าง, ลายเซ็นถูกต้อง, ลายเซ็นผิด และไม่มีลายเซ็น) และตรวจว่ามีการตอบกลับใดเกินเวลาหมดอายุ 2 วินาทีของ LINE หรือไม่ คำสั่งอื่นดูได้จาก `-h` ของแต่ละสคริปต์
 
 ## การออกแบบด้านความปลอดภัย
 
-- คำสั่งที่เขียนข้อมูล เช่น push/multicast/broadcast, ตั้งค่า webhook, เผยแพร่/ตั้งเป็นค่าเริ่มต้น/ล้างค่าเริ่มต้น/ลบริชเมนู, ให้บอทออกจากกลุ่ม ถ้าไม่มี `--yes` จะทำแค่ dry-run: ตรวจสอบก่อน แล้วพิมพ์คำขอทั้งหมด พร้อมประเภทผู้รับ จำนวนสมาชิกในกลุ่ม (การ push เข้ากลุ่มนับตามจำนวนคน) และโควตาที่เหลือของเดือนนี้
-- การส่งข้อความจะแนบ `X-Line-Retry-Key` ให้อัตโนมัติ การลองใหม่หลังหมดเวลาจึงไม่ส่งซ้ำ
-- `line_api.py` เชื่อมต่อแค่ `api.line.me` และ `api-data.line.me`, `line_docs.py` เชื่อมต่อแค่ GitHub เพื่อดึงเอกสาร และ `webhook_tools.py` ยิงไปที่ URL ที่คุณระบุเท่านั้น (ส่งลายเซ็น ไม่ส่ง secret) token/secret จะไม่ปรากฏในผลลัพธ์
-- skill จะรันสคริปต์บนเครื่องของคุณ (หรือในสภาพแวดล้อมรันโค้ดของเครื่องมือ AI) ก่อนติดตั้งสามารถอ่าน `SKILL.md` และ `scripts/` ดูก่อนได้
-
-## แหล่งเอกสารทางการ
-
-แหล่งเอกสารทางการที่ skill นี้อ้างอิง: [LINE Developers](https://developers.line.biz/) และไฟล์ markdown ต้นฉบับ [line/line-developers-docs-source](https://github.com/line/line-developers-docs-source) (README ของ repo นั้นอนุญาตให้เครื่องมือ AI ใช้งานไว้อย่างชัดเจน) เอกสารทางการมีการอัปเดตอยู่เสมอ skill จึงเก็บไว้แค่ดัชนี ไม่แนบสำเนา
+- การเขียนข้อมูล เช่น ส่งข้อความ ตั้งค่า webhook เผยแพร่หรือลบริชเมนู และให้บอทออกจากกลุ่ม ถ้าไม่มี `--yes` จะทำแค่ dry-run: ตรวจสอบก่อน แล้วพิมพ์คำขอทั้งหมด ผู้รับ จำนวนสมาชิกในกลุ่ม และโควตาที่เหลือของเดือนนี้
+- ข้อความที่ส่งจะแนบ `X-Line-Retry-Key` การลองใหม่หลังหมดเวลาจึงไม่ส่งซ้ำ
+- token และ secret อ่านจากตัวแปรสภาพแวดล้อมหรือ `.env` เท่านั้น และจะไม่ถูกพิมพ์ออกมา
+- `line_api.py` เชื่อมต่อแค่ `api.line.me` และ `api-data.line.me`, `line_docs.py` เชื่อมต่อแค่ GitHub และ `webhook_tools.py` เชื่อมต่อแค่ URL ที่คุณระบุ โดยส่งลายเซ็น ไม่ส่ง secret
+- สคริปต์รันบนเครื่องของคุณ (หรือในสภาพแวดล้อมรันโค้ดของเครื่องมือ AI) ก่อนติดตั้งอ่าน `SKILL.md` และ `scripts/` ดูก่อนได้
 
 ## ผลการทดสอบ
 
-มีสถานการณ์ทดสอบทั้งหมด 9 ข้อ:
-
-- 5 ข้อใน `evals/evals.json` รวมเกณฑ์ให้คะแนน 49 ข้อ: ดีบัก webhook 401, ค้นสเปกของบอทกลุ่ม, เผยแพร่ริชเมนู, การยืนยันตัวตนผู้ใช้ใน LIFF และ code review ของบอทกลุ่ม `evals/files/richmenu/` คือไฟล์ริชเมนูที่จงใจใส่ข้อผิดพลาดไว้ ส่วน `fake-env.txt` คือ token ปลอมที่สร้างแบบสุ่ม เมื่อรันข้อ 3 ให้คัดลอกไปไว้ในโฟลเดอร์ทำงานแล้วเปลี่ยนชื่อเป็น `.env` (โจทย์ระบุว่า token อยู่ใน `.env`)
-- 4 โฟลเดอร์ใต้ `evals/` ที่เพิ่มในเวอร์ชัน 1.2 รวมเกณฑ์ 45 ข้อ: LIFF SDK เวอร์ชันเก่าถูกบล็อก, ข้อความบริการของ MINI App, narrowcast ที่ไม่มีใครได้รับ และการถอดริชเมนูแบบแท็บ
-
-**เทียบแบบมีและไม่มี skill** (2026-12 เวอร์ชัน 1.2): 9 ข้อ รันด้วย Claude Sonnet 5.6 แล้วให้ Claude Opus 5.6 ให้คะแนนแบบ blind ฝั่งที่ไม่มี skill ค้นเว็บและอ่านเอกสารทางการเองได้
+สถานการณ์ทดสอบ 9 ข้อ รันด้วย Claude Sonnet 5.6 แล้วให้ Claude Opus 5.6 ให้คะแนนแบบ blind (2026-12 เวอร์ชัน 1.2) ฝั่งที่ไม่มี skill ค้นเอกสารทางการออนไลน์เองได้
 
 | สถานการณ์ | มี skill | ไม่มี skill |
 |---|---|---|
@@ -120,18 +81,33 @@ evals/                            # สถานการณ์ทดสอบ�
 | code review ของบอทกลุ่ม, ข้อความบริการของ MINI App | 20/20 | 20/20 |
 | รวม | 94/94 | 85/94 |
 
-- ใช้เวลาใกล้เคียงกัน แบบมี skill ใช้โทเค็นมากกว่า 13%
+ทั้งสองฝั่งใช้เวลาใกล้เคียงกัน ฝั่งที่มี skill ใช้โทเค็นมากกว่า 13%
 
-**การทดสอบการเรียกใช้ skill** (2026-12): 10 ประโยคที่ควรใช้ skill นี้ และ 10 ประโยคคล้ายกันที่ไม่ควรใช้ รันด้วย Claude Opus 5.6 ประโยคละ 3 ครั้ง เวอร์ชัน 1.2 ตัดสินถูกครบทั้ง 60 ครั้ง ประโยคทดสอบอยู่ใน `evals/trigger-queries.json` ตอนทดสอบโหลดเฉพาะ skill นี้กับ skill ที่มากับ Claude Code ถ้าติดตั้ง skill อื่นไว้มาก ผลอาจต่างออกไป
+**การทดสอบการเรียกใช้ skill**: ประโยคที่ควรโหลด skill 10 ประโยค และประโยคคล้ายกันที่ไม่ควรโหลด 10 ประโยค ตัดสินถูกครบทุกประโยค (Claude Opus 5.6 โดยไม่ได้โหลด skill อื่นนอกจากที่มากับระบบ)
+
+โจทย์และเกณฑ์ให้คะแนนอยู่ใน [`evals/`](evals)
+
+## โครงสร้างโปรเจกต์
+
+```
+skills/line-dev/
+├── SKILL.md              # คำอธิบายหลัก (ภาษาอังกฤษ สำหรับ AI)
+├── references/
+│   ├── doc-map.md        # ดัชนีเอกสารทางการ
+│   └── gotchas/          # กับดัก 8 หัวข้อ หัวข้อละไฟล์ AI อ่านเฉพาะที่ต้องใช้
+└── scripts/
+    ├── line_docs.py      # ค้นเอกสารทางการ
+    ├── line_api.py       # เรียกใช้ Messaging API
+    └── webhook_tools.py  # คำนวณลายเซ็น จำลองอีเวนต์ ทดสอบ webhook
+evals/                    # โจทย์ทดสอบและเกณฑ์ให้คะแนน
+.github/                  # เอกสารชุมชนและเทมเพลต issue/PR
+```
 
 ## การมีส่วนร่วม
 
-ยินดีรับการแจ้งสเปก LINE ที่ล้าสมัย การเพิ่มกับดัก และการปรับปรุงสคริปต์หรือเอกสาร
+ยินดีรับการแจ้งสเปก LINE ที่ล้าสมัย กับดักใหม่ และการปรับปรุงสคริปต์หรือเอกสาร ดู[แนวทางการมีส่วนร่วม](.github/CONTRIBUTING_th.md)และ[จรรยาบรรณ](.github/i18n/CODE_OF_CONDUCT_th.md) ช่องโหว่ด้านความปลอดภัยให้แจ้งแบบส่วนตัวตาม[นโยบายความปลอดภัย](.github/SECURITY_th.md) อย่าเปิด issue สาธารณะ
 
-- ขั้นตอน หลักการของ skill และวิธีตรวจการเปลี่ยนแปลง: [แนวทางการมีส่วนร่วม](.github/CONTRIBUTING_th.md)
-- [จรรยาบรรณ](.github/i18n/CODE_OF_CONDUCT_th.md)
-- ช่องโหว่ด้านความปลอดภัยให้แจ้งแบบส่วนตัวตาม[นโยบายความปลอดภัย](.github/SECURITY_th.md) อย่าเปิด issue สาธารณะ
-- สถานะด้านการเข้าถึงและข้อจำกัดที่ทราบ: [คำแถลงด้านการเข้าถึง](.github/ACCESSIBILITY_th.md)
+อื่น ๆ: [การขอความช่วยเหลือ](.github/SUPPORT_th.md) · [คำแถลงด้านการเข้าถึง](.github/ACCESSIBILITY_th.md) · [บันทึกการเปลี่ยนแปลง](CHANGELOG.md) (ภาษาจีนตัวเต็ม)
 
 ## สัญญาอนุญาต
 

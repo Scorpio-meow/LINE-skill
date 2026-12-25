@@ -6,7 +6,7 @@ The skill is in the Agent Skills format: a `skills/line-dev/` folder holding `SK
 
 Key concepts:
 
-- Verify LINE facts against the live docs: limits, quotas, pricing and event behaviour change often, so the skill looks them up with `line_docs.py` and cites developers.line.biz.
+- Verify LINE facts against the live docs: limits, quotas, pricing and event behaviour change often, so the skill looks them up and cites developers.line.biz.
 - Build, review and debug: the smallest fix that works, guided by gotchas written as symptom, cause, fix and the docs page to re-check.
 - Operate the API: `line_api.py` runs read-only and validation commands freely; writes (push, broadcast, webhook URL, rich menu deploy) are dry runs until `--yes`.
 - Tokens and secrets are read only from environment variables or `--env-file` and are never printed.
@@ -29,9 +29,9 @@ Key concepts:
 
 ## Usage
 
-- [README](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/README_en.md): Quick start with `bunx skills`, script examples, project structure and safety design
-- [Installation guide](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/INSTALL_en.md): Installation with each tool's own installer or by hand for Claude Code, the Claude apps, ChatGPT, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI, Google Antigravity, Devin Desktop, OpenCode, Cline, Kiro, JetBrains Junie and Roo Code, plus updating and removing
-- [Agensi listing](https://agensi.io/skills/line-dev): The same skill on the Agensi marketplace, free; updates appear there after Agensi approves them
+- [README](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/README_en.md): Quick start, script examples, safety design, test results and project structure
+- [Installation guide](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/INSTALL_en.md): Installing, updating and removing the skill in Claude Code, the Claude apps, ChatGPT, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI and more
+- [Agensi listing](https://agensi.io/skills/line-dev): The same skill on the Agensi marketplace, free
 
 ## Evaluation
 

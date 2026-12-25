@@ -64,6 +64,7 @@ body:
         - 手動複製 / Manual copy
         - Claude 應用程式上傳 ZIP / Claude app ZIP upload
         - ChatGPT 上傳 ZIP / ChatGPT ZIP upload
+        - Agensi
         - 其他 / Other
   - type: input
     id: environment

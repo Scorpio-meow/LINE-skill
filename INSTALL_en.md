@@ -2,11 +2,11 @@
 
 [繁體中文](INSTALL.md) | **English** | [日本語](INSTALL_ja.md) | [ไทย](INSTALL_th.md) | [Bahasa Indonesia](INSTALL_id.md) | [한국어](INSTALL_ko.md)
 
-Requires **Python 3.8 or later** (the scripts use only the standard library; no packages to install). Looking up the official docs needs access to `raw.githubusercontent.com` or `github.com`; operating the LINE API directly needs access to `api.line.me`.
+Requires **Python 3.8 or later**; no packages to install. Looking up the official docs needs access to `raw.githubusercontent.com` or `github.com`, and operating the LINE API needs `api.line.me`.
 
 ## Skill folders by tool
 
-Manual installation means copying the `line-dev` folder into the skill folder the tool reads, so that `SKILL.md` ends up at `<skill folder>/line-dev/SKILL.md`. The personal folder serves every project on this machine; the project folder sits under the project root and can be committed to share with your team.
+The personal folder serves every project on this machine; the project folder sits under the project root and can be committed to share with your team. Once installed, `SKILL.md` should be at `<skill folder>/line-dev/SKILL.md`.
 
 | Tool | `-a` value | Personal folder | Project folder | Invoke manually |
 |---|---|---|---|---|
@@ -23,16 +23,17 @@ Manual installation means copying the `line-dev` folder into the skill folder th
 | JetBrains Junie | `junie` | `~/.junie/skills/` | `.junie/skills/` | `/line-dev` or `$line-dev` |
 | Roo Code | `roo` | `~/.roo/skills/` | `.roo/skills/` | — |
 
-On Windows, `~` is your user folder (`%USERPROFILE%`). Every tool uses the skill automatically when the conversation calls for it; the "Invoke manually" column only shows how to ask for it explicitly.
+On Windows, `~` is your user folder (`%USERPROFILE%`). The tools use the skill automatically when the conversation calls for it; "Invoke manually" is how to ask for it explicitly.
 
-- Codex, Copilot, Cursor, Gemini CLI, OpenCode, Devin Desktop, Junie and Roo Code also read `~/.agents/skills/`, so if you use several of them, one copy there is shared by all. Claude Code only reads `~/.claude/skills/`.
-- `bunx skills` puts the skill in the shared `.agents/skills/` (`~/.agents/skills/` with `-g`) and creates links for the other tools. If a tool doesn't pick it up afterwards, install it manually into the folder from the table instead.
+- Codex, Copilot, Cursor, Gemini CLI, OpenCode, Devin Desktop, Junie and Roo Code also read `~/.agents/skills/`, so one copy there serves them all. Claude Code only reads `~/.claude/skills/`.
+- `bunx skills` puts the skill in the shared `.agents/skills/` (`~/.agents/skills/` with `-g`) and creates links for the other tools. If a tool doesn't pick it up, install it manually into the folder from the table.
 - Tools not in the table (Amp, Goose, Kilo Code, Trae, Qwen Code, etc.) can also be installed with `bunx skills`; see the [skills README](https://github.com/vercel-labs/skills) for their `-a` values.
-- Devin Desktop still reads the Windsurf-era `~/.codeium/windsurf/skills/` and `.windsurf/skills/` as well.
+- Devin Desktop also reads the Windsurf-era `~/.codeium/windsurf/skills/` and `.windsurf/skills/`; manage skills from **⋯** → **Skills** at the top right of the Cascade panel.
+- Cline enables new skills by default; toggle them in the **Skills** tab at the bottom of its panel.
 
 ## Manual install
 
-The example below copies to `~/.agents/skills/`; for other tools, set `TARGET` to the path from the table.
+The example uses `~/.agents/skills/`; for other tools, set `TARGET` to the path from the table.
 
 macOS/Linux:
 
@@ -52,11 +53,11 @@ New-Item -ItemType Directory -Force $TARGET | Out-Null
 Copy-Item -Recurse -Force LINE-skill\skills\line-dev "$TARGET\"
 ```
 
-If the tool doesn't detect the new skill, restart it once.
+If the tool doesn't detect it, restart the tool.
 
 ## Other install methods
 
-- **GitHub CLI** (2.90 or later; `gh skill` is currently in public preview): `--agent` takes the same values as `-a` in the table.
+- **GitHub CLI** (2.90 or later; `gh skill` is in public preview): `--agent` takes the same values as `-a` in the table.
 
   ```bash
   gh skill install Scorpio-meow/LINE-skill line-dev --agent claude-code --scope user
@@ -68,53 +69,52 @@ If the tool doesn't detect the new skill, restart it once.
   $skill-installer install https://github.com/Scorpio-meow/LINE-skill/tree/main/skills/line-dev
   ```
 
-  The installer puts it in `~/.codex/skills/line-dev` (`$CODEX_HOME/skills/` if you set `CODEX_HOME`), not in `~/.agents/skills/` from the table. Codex reads both, but `~/.codex/skills/` is a legacy location kept for compatibility; to use `~/.agents/skills/`, install with `bunx skills` or copy by hand instead. Don't keep a copy in both, or two skills with the same name show up in the menu.
+  The installer puts it in `~/.codex/skills/line-dev` (`$CODEX_HOME/skills/` if you set `CODEX_HOME`), a legacy location kept for compatibility. To use `~/.agents/skills/` from the table, install with `bunx skills` or copy by hand. Codex reads both, so keep only one copy, or two skills with the same name show up.
 
-  By default Codex runs commands in a sandbox without network access, so it asks for your approval when the scripts look up docs or call the LINE API. To always allow it, add this to `~/.codex/config.toml`:
+  The Codex sandbox has no network access by default, so it asks for your approval when the scripts look up docs or call the LINE API. To always allow it, add this to `~/.codex/config.toml`:
 
   ```toml
   [sandbox_workspace_write]
   network_access = true
   ```
 
-- **GitHub Copilot CLI**: after cloning, run `copilot skill add LINE-skill/skills/line-dev`; if you add it mid-session, load it with `/skills reload`. Adding a folder registers its location rather than copying it, so keep the cloned folder. If you put it in the repo's `.github/skills/` and commit it, the Copilot cloud agent uses it too.
+- **GitHub Copilot CLI**: after cloning, run `copilot skill add LINE-skill/skills/line-dev`; if you add it mid-session, load it with `/skills reload`. This only registers the location, so keep the cloned folder. Commit it to the repo's `.github/skills/` and the Copilot cloud agent uses it too.
 - **Gemini CLI**: installs to user scope by default; add `--scope workspace` to install into the current project only.
 
   ```bash
   gemini skills install https://github.com/Scorpio-meow/LINE-skill.git --path skills/line-dev
   ```
 
-- **Kiro**: in the Kiro panel, go to **Agent Steering & Skills** → **+** → **Import a skill** → **GitHub**; the URL must point to the subfolder that holds the skill: `https://github.com/Scorpio-meow/LINE-skill/tree/main/skills/line-dev`. Kiro's docs don't say whether importing brings along subfolders, so after importing, check that the skill folder contains `scripts/` and `references/`; if it doesn't, copy the whole `line-dev` folder by hand instead.
-- **Devin Desktop**: manage skills from **⋯** → **Skills** at the top right of the Cascade panel.
-- **Cline**: new skills are enabled by default; toggle them in the **Skills** tab at the bottom of the Cline panel.
+- **Kiro**: in the Kiro panel, go to **Agent Steering & Skills** → **+** → **Import a skill** → **GitHub**, with the URL `https://github.com/Scorpio-meow/LINE-skill/tree/main/skills/line-dev`. After importing, check that `scripts/` and `references/` are there (the docs don't say whether subfolders come along); if not, install manually.
 
 ## Claude apps (web/desktop)
 
 1. Turn on code execution: on Pro and Max plans, go to **Settings > Capabilities** and turn on "Code execution and file creation"; on Team and Enterprise plans, an organization owner turns on "Code execution and file creation" and "Skills" in the organization settings.
-2. Package `line-dev.zip` yourself. The top level of the ZIP must be the `line-dev/` folder; GitHub's "Download ZIP" gives you the whole repo (top level `LINE-skill-main/`), which can't be uploaded as is, so extract it or clone the repo first, then zip only the `line-dev` folder.
+2. Clone or download the repo and zip only the `line-dev` folder as `line-dev.zip`, with `line-dev/` at the top level of the ZIP. GitHub's "Download ZIP" is the whole repo and can't be uploaded as is.
    - macOS/Linux: in the `LINE-skill/skills` folder, run `zip -r ../../line-dev.zip line-dev -x '*.DS_Store'`.
    - Windows: in File Explorer, right-click the `skills\line-dev` folder → "Compress to ZIP file" (on Windows 10, "Send to → Compressed (zipped) folder").
-3. Go to **Customize > Skills**, click **+** → **Create skill** → **Upload a skill**, and upload the ZIP. If your interface shows **Settings > Capabilities** instead, click **Upload skill** in the Skills section.
+3. Go to **Customize > Skills**, click **+** → **Create skill** → **Upload a skill** and upload the ZIP; if Skills is under **Settings > Capabilities**, click **Upload skill**.
 
-An uploaded skill is available only to your account; making it available to the whole organization requires an organization owner to provision it. The apps' code execution environment usually allows only package managers, `github.com` and a few other domains: when `line_docs.py` can't reach `raw.githubusercontent.com`, it automatically fetches the same docs from `github.com`; `api.line.me`, which `line_api.py` needs, is blocked by default, and on Team and Enterprise plans an organization owner can add allowed domains under Capabilities in the organization settings. To operate the LINE API directly, we recommend Claude Code or a similar tool on your own machine. If the interface changes, follow the [official guide](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
+- An uploaded skill is available only to your account; an organization owner can provision it for the whole organization.
+- Looking up the official docs usually works: when `raw.githubusercontent.com` is unreachable, `line_docs.py` uses `github.com` instead.
+- `api.line.me`, which `line_api.py` needs, is blocked by default; on Team and Enterprise plans, an organization owner can add allowed domains under Capabilities in the organization settings. To operate the LINE API, we recommend Claude Code or a similar tool on your own machine.
+- If the interface changes, follow the [official guide](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
 
 ## ChatGPT
 
-According to the [official help article](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), skills in ChatGPT are currently available to eligible users on Business, Enterprise, Healthcare and Edu plans, and workspace settings decide whether uploads are allowed.
+Available to eligible users on Business, Enterprise, Healthcare and Edu plans; workspace settings decide whether uploads are allowed ([official help article](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)).
 
-1. Get `line-dev.zip` as described in the previous section.
+1. Package `line-dev.zip` as in the previous section.
 2. In the sidebar, go to **Plugins** → the **Skills** tab, click **Create** → **Upload from your computer**, and upload the ZIP.
 3. In a chat, type `@` and pick `line-dev`, or let ChatGPT decide on its own.
 
-ChatGPT and Codex skills don't sync for now, so install it separately if you use Codex. To operate the LINE API directly, we recommend Codex or a similar tool on your own machine.
+ChatGPT and Codex skills don't sync, so install it in each. To operate the LINE API, we recommend Codex or a similar tool on your own machine.
 
 ## Agensi
 
-The skill is also listed for free on [Agensi](https://agensi.io/skills/line-dev). On the skill page, click "Copy prompt to install" and paste the copied prompt into your AI assistant; it connects to Agensi and installs the skill. Assistants already connected to the Agensi connector load the latest version from Agensi each time they use it.
+On the [skill's Agensi page](https://agensi.io/skills/line-dev) (free), click "Copy prompt to install" and paste the prompt into your AI assistant; it connects to Agensi and installs the skill. After that, every use loads the latest version on Agensi; updates to this repo appear there once Agensi approves them.
 
-Agensi doesn't store the skill on your computer, and its [terms](https://agensi.io/terms) don't allow saving any part of it, so the scripts in `scripts/` that look up docs, operate the API and test webhooks aren't on your machine. In that case the skill tells the AI assistant to fetch the script from Agensi and pass it to Python on standard input (stdin) instead of saving it; in this mode JSON can't be piped in with `-`, so pass a file or inline JSON. If you often operate the LINE API directly, install with one of the methods above instead.
-
-Updates to this repository reach Agensi only after Agensi approves them, so this repository always has the latest content.
+Agensi doesn't store the skill on your computer, and its [terms](https://agensi.io/terms) don't allow saving it. When a script is needed, the AI assistant fetches it from Agensi and passes it to Python on standard input (stdin); in that mode JSON can't be piped in with `-`, so use a file or an inline argument. If you operate the LINE API often, install with one of the methods above instead.
 
 ## Updating and removing
 
@@ -122,15 +122,13 @@ Updates to this repository reach Agensi only after Agensi approves them, so this
 |---|---|---|
 | `bunx skills` | `bunx skills update line-dev` | `bunx skills remove line-dev` |
 | `gh skill` | `gh skill update` | Delete the `line-dev` folder |
-| Codex (`$skill-installer`) | Delete the `~/.codex/skills/line-dev` folder, then install again (the installer stops if the folder already exists) | Delete the `~/.codex/skills/line-dev` folder |
-| Copilot CLI (`copilot skill add`) | Run `git pull` in the `LINE-skill` folder; in a running session, also run `/skills reload` | `copilot skill remove` with the path of the `line-dev` folder (this only unregisters it; the files stay) |
-| Gemini CLI | Remove and reinstall | `gemini skills uninstall line-dev` |
-| Kiro | Delete `line-dev` from the skills folder, then import again | Delete `line-dev` from the skills folder |
+| Codex (`$skill-installer`) | Remove, then install again (the installer stops if the folder already exists) | Delete the `~/.codex/skills/line-dev` folder |
+| Copilot CLI (`copilot skill add`) | Run `git pull` in the `LINE-skill` folder, plus `/skills reload` in a running session | `copilot skill remove` with the path of the `line-dev` folder (the files stay) |
+| Gemini CLI | Remove, then install again | `gemini skills uninstall line-dev` |
+| Kiro | Remove, then import again | Delete `line-dev` from `~/.kiro/skills/` or `.kiro/skills/` (not documented; inferred from where imports go) |
 | Manual copy | Run `git pull` in the `LINE-skill` folder, then copy again | Delete the `line-dev` folder |
-| Claude apps, ChatGPT | Delete the old one and upload the new ZIP | Delete it on the Skills page |
-| Agensi | Nothing to do: it loads the latest version from Agensi each time | Nothing is stored on your computer, so there's nothing to remove |
-
-Kiro's docs don't cover updating or removing; imported skills are copied into the skills folder (`~/.kiro/skills/` or `.kiro/skills/`), so the table deletes that folder.
+| Claude apps, ChatGPT | Remove, then upload the new ZIP | Delete it on the Skills page |
+| Agensi | Always uses the latest version | Nothing is stored on your computer |
 
 ## Official docs for each tool
 
