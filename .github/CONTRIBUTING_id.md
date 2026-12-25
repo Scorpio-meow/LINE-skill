@@ -71,7 +71,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Kompatibel dengan Python 3.8**: jangan memakai sintaks atau fungsi yang baru tersedia mulai 3.9 (misalnya anotasi tipe `list[str]`, `str.removeprefix`, `match`). Jika punya [uv](https://docs.astral.sh/uv/), Anda bisa menjalankannya dengan 3.8 seperti ini: `uv run --no-project --python 3.8 python skills/line-dev/scripts/line_api.py -h`.
 - **Jika mengubah fitur terkait webhook**: jalankan `webhook_tools.py selftest <url>` terhadap webhook lokal.
 - **Jika mengubah perintah tulis di `line_api.py`**: pastikan tanpa `--yes` perintah hanya mencetak permintaan dan tidak benar-benar mengirim. Untuk menguji dengan channel sungguhan, gunakan akun uji milik Anda sendiri.
-- **Jika mengubah `SKILL.md` atau file jebakan (gotchas) sehingga bisa memengaruhi perilaku AI**: jalankan skenario yang relevan dari [`evals/evals.json`](/evals/evals.json) masing-masing sekali sebelum dan sesudah perubahan, nilai berdasarkan `expectations` tiap skenario, lalu tulis jumlah yang lulus di PR. Caranya bebas; menempelkan skenario ke alat AI lalu menilainya secara manual juga boleh. Jika menambahkan topik besar baru, silakan sekalian tambahkan skenario uji.
+- **Jika mengubah `SKILL.md` atau file jebakan (gotchas) sehingga bisa memengaruhi perilaku AI**: jalankan skenario yang relevan dari [`evals/`](/evals) masing-masing sekali sebelum dan sesudah perubahan, nilai berdasarkan `expectations` / `graders/` tiap skenario, lalu tulis jumlah yang lulus di PR. Caranya bebas; menempelkan skenario ke alat AI lalu menilainya secara manual juga boleh. Jika menambahkan topik besar baru, silakan sekalian tambahkan skenario uji.
 
 ## Dokumentasi dan terjemahan
 

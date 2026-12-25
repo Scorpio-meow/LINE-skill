@@ -1,0 +1,22 @@
+[
+  {"query": "我們是外包公司，幫一家餐廳做 LINE MINI App 訂位，送審被退件，說 channel description 寫得太籠統。要怎麼改比較容易過？", "should_trigger": true},
+  {"query": "我用 narrowcast 發檔期訊息給「最近 30 天點過連結的人」，API 回 202，可是沒有半個人收到。受眾大概 40 人，哪裡出問題？", "should_trigger": true},
+  {"query": "想用 api 建一張優惠券，發給新加入 line 官方帳號的好友，後端是 nodejs。券的圖片跟使用期限有什麼限制？要怎麼發出去", "should_trigger": true},
+  {"query": "老闆要看上週群發訊息的開封率跟點擊數，能不能用 api 拉出來做成 csv？我手上有 channel access token", "should_trigger": true},
+  {"query": "webhook 跑在 Cloudflare Workers，驗章一直失敗回 401。我是先 await request.json() 再 JSON.stringify 回去算 HMAC，跟 x-line-signature 比對，secret 確定沒貼錯", "should_trigger": true},
+  {"query": "python fastapi 的聊天機器人，後面接 LLM，回答大概要跑 40 秒，常常噴 Invalid reply token，要怎麼改架構", "should_trigger": true},
+  {"query": "收到 LINE Developers 寄來的信，叫我們更新 LIFF SDK，不然會不能用。專案是 vue，package.json 寫 \"@line/liff\": \"^2.22.0\"，我要改哪些東西？", "should_trigger": true},
+  {"query": "LINE公式アカウントで、会員と非会員に別々のリッチメニューを出したいです。画像は2500x1686で用意済みです。APIでどう切り替えればいいですか？", "should_trigger": true},
+  {"query": "以前用 LINE Notify 把伺服器告警推到維運群組，現在服務停了。想改成 bot 推到同一個群組，一個月大概 300 則、群組 12 個人，這樣會不會要付錢？", "should_trigger": true},
+  {"query": "our bot sits in a LINE group and should react when someone types \"order 3 coffee\" without tagging it. node, @line/bot-sdk. can it also pull the list of everyone in the group?", "should_trigger": true},
+  {"query": "幫我用 matplotlib 畫 line chart，x 軸是日期、y 軸是官方帳號的好友數，資料在 friends.csv，再疊一條 7 日移動平均線", "should_trigger": false},
+  {"query": "Slack bot 的 slash command 驗章一直失敗回 401，express 有掛 bodyParser.json()，我拿 req.body 算 HMAC 跟 x-slack-signature 比對，哪裡錯了？", "should_trigger": false},
+  {"query": "telegram bot 的 webhook 部署在 vercel，在群組裡只收得到 / 開頭的指令，一般訊息都收不到，要怎麼設定", "should_trigger": false},
+  {"query": "WhatsApp Cloud API 的 message template 送審被拒，理由是歸類錯誤、內容屬於 marketing。我是要發訂位提醒，模板要怎麼改寫？", "should_trigger": false},
+  {"query": "微信小程序提交审核被退回，说服务类目跟页面内容不符，我们做的是餐厅订位，类目应该怎么选、审核说明怎么写？", "should_trigger": false},
+  {"query": "幫我寫一則要貼在 LINE 群組的公告，通知家長這週五的校外教學因為下雨改到下週三，便當照訂，語氣親切、不要太長", "should_trigger": false},
+  {"query": "我把跟朋友的 LINE 聊天紀錄匯出成 chat.txt，每行是「時間<tab>名字<tab>訊息」，幫我寫 python 統計每個人講了幾句、最常在幾點聊天", "should_trigger": false},
+  {"query": "用 Firebase Cloud Messaging 推播給 Analytics 建的 audience，後台顯示已傳送，可是 Android 用戶幾乎都沒收到，iOS 正常，要從哪裡查起？", "should_trigger": false},
+  {"query": "next.js 接 Google 登入，後端驗 id token 一直說 audience 不符，我填的 client id 是 Android 那組，這樣對嗎？", "should_trigger": false},
+  {"query": "想用 Shopify Admin API 幫新會員自動產生一次性的 85 折優惠碼，再用 email 寄給他，nodejs，要呼叫哪幾支 API？", "should_trigger": false}
+]

@@ -71,7 +71,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Python 3.8 との互換性**：3.9 以降で追加された構文や関数（`list[str]` の型ヒント、`str.removeprefix`、`match` など）は使わないでください。[uv](https://docs.astral.sh/uv/) があれば、次のように 3.8 で実行できます：`uv run --no-project --python 3.8 python skills/line-dev/scripts/line_api.py -h`。
 - **Webhook 関連の機能を変更した場合**：ローカルの Webhook に対して `webhook_tools.py selftest <url>` を実行してください。
 - **`line_api.py` の書き込み系コマンドを変更した場合**：`--yes` を付けないときはリクエストを表示するだけで、実際には送信しないことを確認してください。本物のチャネルでテストするときは、自分のテスト用アカウントを使ってください。
-- **`SKILL.md` や gotchas を変更し、AI の動作に影響しうる場合**：[`evals/evals.json`](/evals/evals.json) の関連するテストシナリオを変更前と変更後に 1 回ずつ実行し、各シナリオの `expectations` と照らし合わせて採点して、合格数を PR に書いてください。方法は問いません。AI ツールに問題文を貼り付けて、人の目で照らし合わせて採点しても構いません。大きなトピックを新しく追加するときは、テストシナリオも一緒に追加してもらえると助かります。
+- **`SKILL.md` や gotchas を変更し、AI の動作に影響しうる場合**：[`evals/`](/evals) の関連するテストシナリオを変更前と変更後に 1 回ずつ実行し、各シナリオの `expectations` / `graders/` と照らし合わせて採点して、合格数を PR に書いてください。方法は問いません。AI ツールに問題文を貼り付けて、人の目で照らし合わせて採点しても構いません。大きなトピックを新しく追加するときは、テストシナリオも一緒に追加してもらえると助かります。
 
 ## ドキュメントと翻訳
 

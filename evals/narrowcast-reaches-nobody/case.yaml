@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: narrowcast-reaches-nobody
+expected_outcome: |
+  說明 202 只代表受理、要查 narrowcast 進度；受眾有 63 人，篩完性別與年齡後不足 50 就會失敗；
+  narrowcast 會依整個帳號的觸及數預留額度，造成其他 push 暫時 429；null 是少於 20 人的隱私遮蔽；
+  並給出小帳號可行的替代做法。

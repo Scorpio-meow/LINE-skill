@@ -4,17 +4,48 @@
 
 ## [Unreleased]
 
+## [1.2] - 2026-12-25
+
 ### Added
 
+- 新主題 `mini-app.md`：LINE MINI App 的三個內部 channel、已驗證與未驗證的差別、送審（台灣和泰國要在 certified provider 底下）、服務訊息、同意畫面、外部瀏覽器、付款與廣告。
+- 新主題 `audiences-and-insights.md`：受眾、分眾發送（narrowcast）、成效統計、優惠券、會員方案。
+- `line_api.py` 新增 `followers`（好友數、觸及數、封鎖數）、`message-stats`（訊息成效）、`narrowcast-status`（分眾發送的進度與失敗原因），以及寫入指令 `richmenu-clear-default`（清除預設圖文選單，預設只做 dry-run）。`richmenu-validate` 會提醒太小、手機上不好點的區塊。
+- LIFF：第一個開啟的網址帶有使用者的 access token，不能送進 Google Analytics 等外部工具；從「最近使用的服務」重新載入後 `liff.sendMessages()` 會失敗；OpenChat 不受正式支援。
+- 圖文選單：完整的撤除步驟（分頁選單要先刪 alias，解除綁定後等一下再做一次）、分頁指向已刪除的選單時會發生什麼事、後台與 API 建立的選單互不相通、成效查詢，以及撤除腳本的常見錯誤（後台預設選單會回 403、查進度每小時限 100 次、誤解除無關的選單）。
+- 訊息：Flex 的 box 最多巢狀 20 層（2026-11-19 起）、`altText` 上限、日本與台灣的計價調整。
+- 資安與架構：接案時 provider 要由客戶建立、LLM 輸出的處理方式、PowerShell 測試簽章的指令、官方的簽章測試資料。
+- 四個新的評測案例（共 45 條評分標準），放在 `evals/<案例名稱>/`；README 的測試結果改成 1.2 版有 skill 和沒 skill 的比較，舊版的評測結果已移除。
+- 觸發測試的 20 句題目存進 `evals/trigger-queries.json`，並用 1.2 版的描述重跑。
 - `.github/SUPPORT.md`（六語）：問題該去哪裡問、哪裡回報。
 - `.gitattributes`：文字檔一律用 LF，圖片標成 binary。
+- `doc-map.md`：補上官方 MCP server（`line/line-bot-mcp-server`），並註明它沒有 dry-run、token 的環境變數名稱和 `line_api.py` 不同。
 
 ### Changed
 
+- LIFF SDK v2.20.0–v2.31.0 從「預計限制」改成「已經封鎖」：2026-11-24 起 `liff.login()` 失敗，2026-11-25 起 CDN 固定版本的網址回 403。
+- 踩坑清單裡的數字全部重新對照 2026-12 的官方文件。
+- `SKILL.md` 的描述加上 LINE MINI App、分眾發送、優惠券與成效統計。
+- 除錯與改程式時，只要原因、修法或警告依據 LINE 的規則，就在同一句附上官方連結，開頭的摘要也一樣。
+- 修 webhook 時，要向使用者說明 reply token 只能用一次、很快失效，並附上簽章正確的測試方法。
 - 安裝說明從 README 搬到新的 `INSTALL.md`（六語），README 只留快速開始和連結。
 - 「更新與移除」補上 Codex、Copilot CLI、Kiro，並說明 Codex 安裝器會裝到 `~/.codex/skills/`。
 - 安裝指南補上 Copilot CLI 只登記位置（clone 的資料夾要留著），以及 Kiro 匯入後要確認 `scripts/`、`references/` 有沒有帶上。
 - PR 範本加上「依據」一節，和 Threads-skill 的範本同樣是變更內容、修改範圍、依據、測試方式、檢查清單。
+
+### Fixed
+
+- `line_docs.py search`：系統清掉暫存檔後會在空資料夾裡搜尋，一律回報「No hits」。現在會先檢查快取是否完整，不完整就重新下載；查無結果時也會寫出查了幾頁。
+- `line_docs.py`：文件快取下載後從來沒有更新成功，現在每天會抓最新版；抓不到時沿用舊的並提醒可能過期。快取損壞時也不會再動到上層資料夾的 git repo。
+- 會附 reply token 的事件補上 `videoPlayComplete`、`beacon`、`accountLink`、`membership`。
+- 封鎖帳號的使用者不計入訊息數（原本寫官方文件沒說明）。
+- LINE 內建瀏覽器和 LIFF browser 是兩種環境：只有後者不能用 `liff.login()`、收不到 web push。
+- LINE Login 的 callback URL 可以多帶 query 參數，不必完全相同。
+- `liff.isApiAvailable()` 只認得少數幾個 API，不能拿來檢查 `sendMessages`。
+- 同一個 `X-Line-Retry-Key` 超過 24 小時會被當成新訊息，再送一次。
+- webhook 錯誤統計在 Webhook errors 分頁，不在 Messaging API 分頁。
+- 圖文選單：API 查預設選單回 403，代表使用者看到的是後台設定的選單，不是權限不足；`richmenu-default` 會說明原因。
+- 401 的說明改正：別的 bot 的有效 token 不會回 401，會直接作用在那個 bot 上。
 
 ## [1.1] - 2026-11-27
 

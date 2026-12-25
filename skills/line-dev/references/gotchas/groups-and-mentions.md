@@ -2,7 +2,7 @@
 
 Field-tested failure modes from production LINE group bots, checked against the official docs. Each entry:
 **symptom or rule -> cause -> fix**, plus the page to re-check (paths relative to
-`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-10.
+`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-12.
 
 ## Contents
 1. Joining, consent and lifecycle

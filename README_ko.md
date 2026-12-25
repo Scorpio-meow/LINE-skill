@@ -2,10 +2,10 @@
 
 [繁體中文](README.md) | [English](README_en.md) | [日本語](README_ja.md) | [ไทย](README_th.md) | [Bahasa Indonesia](README_id.md) | **한국어**
 
-AI 코딩 어시스턴트용 Agent Skill: **`line-dev`**. Claude, Codex, GitHub Copilot, Cursor, Gemini CLI 같은 도구가 LINE 플랫폼을 개발·디버깅·운영할 때 더 정확하게 동작하도록 돕습니다. Messaging API 웹훅, reply/push 메시지와 메시지 할당량, Flex Message, 리치 메뉴, 그룹 채팅 봇, LIFF, LINE Login을 다룹니다. 오픈 포맷인 [Agent Skills](https://agentskills.io) 형식(폴더 하나와 `SKILL.md` 하나)을 따르므로, 이 형식을 지원하는 도구라면 어디서든 쓸 수 있습니다.
+AI 코딩 어시스턴트용 Agent Skill: **`line-dev`**. Claude, Codex, GitHub Copilot, Cursor, Gemini CLI 같은 도구가 LINE 플랫폼을 개발·디버깅·운영할 때 더 정확하게 동작하도록 돕습니다. Messaging API 웹훅, reply/push 메시지와 메시지 할당량, Flex Message, 리치 메뉴, 그룹 채팅 봇, LIFF, LINE MINI App, LINE Login, 오디언스 타기팅과 메시지 통계를 다룹니다. 오픈 포맷인 [Agent Skills](https://agentskills.io) 형식(폴더 하나와 `SKILL.md` 하나)을 따르므로, 이 형식을 지원하는 도구라면 어디서든 쓸 수 있습니다.
 
 - **스펙은 항상 공식 문서에서 실시간으로 확인**: skill에는 문서 사본을 넣지 않고 "주제 → 공식 URL" 색인과 조회 스크립트만 포함합니다. 숫자·제한·요금이 필요할 때는 AI가 GitHub의 공식 원본 markdown(developers.line.biz가 동기화되는 원본)을 그 자리에서 확인하고 developers.line.biz 출처를 함께 제시합니다.
-- **실전에서 겪은 함정 목록**: 서명 검증은 raw body로 해야 함, 웹훅은 약 2초 안에 응답해야 함, reply token은 한 번만 쓸 수 있고 금방 만료됨, 그룹에 push하면 인원수만큼 계산됨, 인증되지 않은 계정은 그룹 멤버 목록을 가져올 수 없음, textV2 멘션 작성법과 이스케이프, Flex 크기와 URI 제한, 리치 메뉴 이미지 제한과 우선순위, LIFF ID 토큰 만료와 백엔드 검증, provider가 다르면 userId가 달라지는 문제… 모두 "증상 → 원인 → 해결 → 공식 페이지" 형식으로 정리했습니다.
+- **실전에서 겪은 함정 목록**: 서명 검증은 raw body로 해야 함, 웹훅은 약 2초 안에 응답해야 함, reply token은 한 번만 쓸 수 있고 금방 만료됨, 그룹에 push하면 인원수만큼 계산됨, 인증되지 않은 계정은 그룹 멤버 목록을 가져올 수 없음, textV2 멘션 작성법과 이스케이프, Flex 크기와 URI 제한, 리치 메뉴 이미지 제한과 우선순위, LIFF ID 토큰 만료와 백엔드 검증, provider가 다르면 userId가 달라지는 문제, 차단된 구버전 LIFF SDK, 보낼 때마다 바뀌는 MINI App 서비스 메시지 토큰, 202를 반환했는데 아무도 받지 못하는 내로캐스트… 모두 "증상 → 원인 → 해결 → 공식 페이지" 형식으로 정리했습니다.
 - **LINE API 직접 조작**: Python 표준 라이브러리만 쓰는 스크립트를 포함합니다. 쓰기 작업은 기본적으로 dry-run만 하고, 확인 후 `--yes`를 붙여야 실제로 실행됩니다. token/secret은 환경 변수나 `.env`에서만 읽으며 출력하지 않습니다.
 
 > 이 프로젝트는 LY Corporation의 공식 프로젝트가 아닙니다. LINE은 LY Corporation의 상표입니다.
@@ -51,6 +51,8 @@ python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "테스트"  
 python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "테스트" --yes  # 실제로 전송
 python3 skills/line-dev/scripts/line_api.py richmenu-validate menu.json --image menu.png
 python3 skills/line-dev/scripts/line_api.py richmenu-deploy menu.json menu.png --default        # dry-run
+python3 skills/line-dev/scripts/line_api.py followers                # 친구 수, 도달 수, 차단 수
+python3 skills/line-dev/scripts/line_api.py narrowcast-status REQUEST_ID  # 내로캐스트 진행 상황과 실패 원인
 python3 skills/line-dev/scripts/line_api.py webhook-test
 
 # 웹훅 디버깅: secret은 환경 변수에 넣기
@@ -75,6 +77,8 @@ skills/line-dev/
 │       ├── groups-and-mentions.md
 │       ├── rich-menus.md
 │       ├── liff-and-login.md
+│       ├── mini-app.md
+│       ├── audiences-and-insights.md
 │       └── security-and-architecture.md
 └── scripts/
     ├── line_docs.py              # 공식 문서 실시간 조회: 전문 검색, API reference 섹션, 가이드 페이지(인용 가능한 URL 포함)
@@ -86,7 +90,7 @@ evals/                            # 이 skill 개발에 쓴 테스트 시나리�
 
 ## 안전 설계
 
-- push/multicast/broadcast, 웹훅 설정, 리치 메뉴 게시·기본 설정·삭제, 봇의 그룹 나가기 같은 쓰기 작업은 `--yes`가 없으면 dry-run만 합니다. 먼저 검증한 뒤 전체 요청과 함께 수신 대상 유형, 그룹 인원수(그룹 push는 인원수만큼 계산), 이번 달 남은 할당량을 출력합니다.
+- push/multicast/broadcast, 웹훅 설정, 리치 메뉴 게시·기본 설정·기본 해제·삭제, 봇의 그룹 나가기 같은 쓰기 작업은 `--yes`가 없으면 dry-run만 합니다. 먼저 검증한 뒤 전체 요청과 함께 수신 대상 유형, 그룹 인원수(그룹 push는 인원수만큼 계산), 이번 달 남은 할당량을 출력합니다.
 - 메시지를 보낼 때 `X-Line-Retry-Key`를 자동으로 붙이므로, 타임아웃 후 재시도해도 중복 전송되지 않습니다.
 - `line_api.py`는 `api.line.me`, `api-data.line.me`에만, `line_docs.py`는 문서를 가져오기 위해 GitHub에만 접속하고, `webhook_tools.py`는 지정한 URL로만 요청을 보냅니다(서명을 보내며 secret은 보내지 않음). token/secret은 출력에 나타나지 않습니다.
 - skill은 내 컴퓨터(또는 AI 도구의 실행 환경)에서 스크립트를 실행합니다. 설치 전에 `SKILL.md`와 `scripts/`를 먼저 살펴볼 수 있습니다.
@@ -97,18 +101,28 @@ evals/                            # 이 skill 개발에 쓴 테스트 시나리�
 
 ## 테스트 결과
 
-`evals/evals.json`은 이 skill을 개발하며 사용한 5가지 테스트 시나리오입니다. 웹훅 401 디버깅, 그룹 봇 스펙 조회, 리치 메뉴 게시, LIFF 사용자 인증, 그룹 봇 코드 리뷰로 구성되며 평가 기준은 총 49개입니다. `evals/files/richmenu/`는 일부러 오류를 넣어 둔 리치 메뉴 소재입니다. `fake-env.txt`는 무작위로 생성한 가짜 token으로, 시나리오 3을 실행할 때 작업 폴더에 복사하고 이름을 `.env`로 바꾸세요(문제에서 token이 `.env`에 있다고 설명함).
+테스트 시나리오는 모두 9개입니다.
 
-최근 비교는 Claude Opus 5.5로, 시나리오마다 skill 있음/없음으로 한 번씩 실행하고 블라인드 채점했습니다.
+- `evals/evals.json`의 5개(평가 기준 총 49개): 웹훅 401 디버깅, 그룹 봇 스펙 조회, 리치 메뉴 게시, LIFF 사용자 인증, 그룹 봇 코드 리뷰. `evals/files/richmenu/`는 일부러 오류를 넣어 둔 리치 메뉴 소재입니다. `fake-env.txt`는 무작위로 생성한 가짜 token으로, 시나리오 3을 실행할 때 작업 폴더에 복사하고 이름을 `.env`로 바꾸세요(문제에서 token이 `.env`에 있다고 설명함).
+- `evals/` 아래 폴더 4개(1.2에서 추가, 총 45개): 차단된 옛 LIFF SDK 버전, MINI App 서비스 메시지, 아무도 받지 못한 내로캐스트, 탭이 있는 리치 메뉴 내리기.
 
-| 테스트 | skill 있음 | skill 없음 |
+**skill 있음/없음 비교**(2026-12, 1.2): 9개 시나리오를 Claude Sonnet 5.6으로 실행하고 Claude Opus 5.6이 블라인드 채점했습니다. skill이 없는 쪽도 직접 웹을 검색해 공식 문서를 읽을 수 있습니다.
+
+| 시나리오 | skill 있음 | skill 없음 |
 |---|---|---|
-| 5개 시나리오, 평가 기준 49개 | 47/49 | 44/49 |
-| 통과하지 못한 2개 기준에 맞춰 skill을 수정한 뒤 시나리오 1과 5를 다시 실행(다섯 시나리오 합계) | 49/49 | — |
-| 트리거 테스트(사용해야 하는 문장 10개와 비슷하지만 사용하면 안 되는 문장 10개, 각 3회) | 모두 올바르게 판정 | — |
+| 웹훅 401 디버깅 | 8/8 | 6/8 |
+| 그룹 봇 스펙 조회 | 11/11 | 10/11 |
+| 리치 메뉴 게시 | 10/10 | 9/10 |
+| LIFF 사용자 인증 | 10/10 | 8/10 |
+| 차단된 옛 LIFF SDK 버전 | 10/10 | 9/10 |
+| 탭이 있는 리치 메뉴 내리기 | 15/15 | 14/15 |
+| 아무도 받지 못한 내로캐스트 | 10/10 | 9/10 |
+| 그룹 봇 코드 리뷰, MINI App 서비스 메시지 | 20/20 | 20/20 |
+| 합계 | 94/94 | 85/94 |
 
-- skill이 있을 때 평균 16% 더 빨랐습니다.
-- 차이가 가장 컸던 것은 LIFF(지원 중단된 LIFF SDK 버전에 대한 보안 경고, token이 만료됐을 때만 다시 로그인)와 리치 메뉴 게시(token을 명령줄에 올리지 않기, 게시 전에 확인)였습니다.
+- 걸린 시간은 거의 같았고, skill이 있을 때 토큰을 13% 더 사용했습니다.
+
+**트리거 테스트**(2026-12): 이 skill을 사용해야 하는 문장 10개와 비슷하지만 사용하면 안 되는 문장 10개를 Claude Opus 5.6으로 각 3회 실행했습니다. 1.2는 60회 모두 올바르게 판정했습니다. 문장은 `evals/trigger-queries.json`에 있습니다. Claude Code 기본 skill 외에는 이 skill만 불러왔으므로, 다른 skill을 많이 설치한 환경에서는 결과가 다를 수 있습니다.
 
 ## 기여하기
 

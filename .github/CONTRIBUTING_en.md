@@ -71,7 +71,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Python 3.8 compatibility**: don't use syntax or functions added in 3.9 or later (e.g. `list[str]` type hints, `str.removeprefix`, `match`). If you have [uv](https://docs.astral.sh/uv/), you can run on 3.8 like this: `uv run --no-project --python 3.8 python skills/line-dev/scripts/line_api.py -h`.
 - **Changed webhook-related features**: run `webhook_tools.py selftest <url>` against your local webhook.
 - **Changed a write command in `line_api.py`**: confirm that without `--yes` it only prints the request and doesn't actually send it. To test against a real channel, use your own test account.
-- **Changed `SKILL.md` or the gotchas in a way that may affect the AI's behavior**: run the relevant scenarios in [`evals/evals.json`](/evals/evals.json) once before and once after the change, grade each against its `expectations`, and put the pass counts in the PR. Any method works; pasting the scenarios into an AI tool and grading by hand is fine. If you add a large new topic, you're welcome to add eval scenarios too.
+- **Changed `SKILL.md` or the gotchas in a way that may affect the AI's behavior**: run the relevant scenarios in [`evals/`](/evals) once before and once after the change, grade each against its `expectations` / `graders/`, and put the pass counts in the PR. Any method works; pasting the scenarios into an AI tool and grading by hand is fine. If you add a large new topic, you're welcome to add eval scenarios too.
 
 ## Docs and translations
 

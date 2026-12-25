@@ -2,10 +2,10 @@
 
 [繁體中文](README.md) | **English** | [日本語](README_ja.md) | [ไทย](README_th.md) | [Bahasa Indonesia](README_id.md) | [한국어](README_ko.md)
 
-An Agent Skill for AI coding assistants: **`line-dev`**. It makes Claude, Codex, GitHub Copilot, Cursor, Gemini CLI and similar tools more reliable when building, debugging and operating on the LINE platform — Messaging API webhooks, reply/push messages and message quota, Flex Messages, rich menus, group-chat bots, LIFF and LINE Login. It uses the open [Agent Skills](https://agentskills.io) format (a folder plus a `SKILL.md`), so any tool that supports the format can use it.
+An Agent Skill for AI coding assistants: **`line-dev`**. It makes Claude, Codex, GitHub Copilot, Cursor, Gemini CLI and similar tools more reliable when building, debugging and operating on the LINE platform — Messaging API webhooks, reply/push messages and message quota, Flex Messages, rich menus, group-chat bots, LIFF, LINE MINI Apps, LINE Login, audience targeting and message statistics. It uses the open [Agent Skills](https://agentskills.io) format (a folder plus a `SKILL.md`), so any tool that supports the format can use it.
 
 - **Specs are always checked against the live official docs**: the skill ships no copy of the docs, only a "topic → official URL" index and a lookup script. Whenever a number, limit or price matters, the AI looks it up on the spot in the official raw markdown on GitHub (the source developers.line.biz is synced from) and cites the developers.line.biz page.
-- **Field-tested gotchas**: verify signatures against the raw body, respond to webhooks within about 2 seconds, reply tokens are single-use and expire quickly, a push to a group is counted per member, unverified accounts can't list group members, how to write and escape textV2 mentions, Flex size and URI limits, rich menu image limits and precedence, LIFF ID token expiry and server-side verification, userIds that differ across providers… Each one is written as "symptom → cause → fix → official page".
+- **Field-tested gotchas**: verify signatures against the raw body, respond to webhooks within about 2 seconds, reply tokens are single-use and expire quickly, a push to a group is counted per member, unverified accounts can't list group members, how to write and escape textV2 mentions, Flex size and URI limits, rich menu image limits and precedence, LIFF ID token expiry and server-side verification, userIds that differ across providers, old LIFF SDK versions that LINE now blocks, MINI App service-message tokens that change on every send, narrowcasts that return 202 but reach nobody… Each one is written as "symptom → cause → fix → official page".
 - **Operate the LINE API directly**: scripts that use only the Python standard library are included. Write operations are dry-run by default and only run for real when you add `--yes` after confirming; tokens/secrets are read only from environment variables or `.env` and are never printed.
 
 > This is not an official LY Corporation project. LINE is a trademark of LY Corporation.
@@ -51,6 +51,8 @@ python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "test"       
 python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "test" --yes  # actually send it
 python3 skills/line-dev/scripts/line_api.py richmenu-validate menu.json --image menu.png
 python3 skills/line-dev/scripts/line_api.py richmenu-deploy menu.json menu.png --default        # dry-run
+python3 skills/line-dev/scripts/line_api.py followers                # friends, reach and blocks
+python3 skills/line-dev/scripts/line_api.py narrowcast-status REQUEST_ID  # progress of a narrowcast, or why it failed
 python3 skills/line-dev/scripts/line_api.py webhook-test
 
 # Webhook debugging: put the secret in an environment variable
@@ -75,6 +77,8 @@ skills/line-dev/
 │       ├── groups-and-mentions.md
 │       ├── rich-menus.md
 │       ├── liff-and-login.md
+│       ├── mini-app.md
+│       ├── audiences-and-insights.md
 │       └── security-and-architecture.md
 └── scripts/
     ├── line_docs.py              # Live official docs lookup: full-text search, API reference sections, guide pages (with citable URLs)
@@ -86,7 +90,7 @@ evals/                            # Test scenarios used to develop this skill
 
 ## Safety
 
-- Write actions — push/multicast/broadcast, setting the webhook, publishing, setting as default or deleting a rich menu, making the bot leave a group — only do a dry run without `--yes`: they validate first, then print the full request along with the recipient type, the group's member count (a push to a group is counted per member) and the quota left this month.
+- Write actions — push/multicast/broadcast, setting the webhook, publishing, setting as default, clearing the default or deleting a rich menu, making the bot leave a group — only do a dry run without `--yes`: they validate first, then print the full request along with the recipient type, the group's member count (a push to a group is counted per member) and the quota left this month.
 - Sent messages automatically carry `X-Line-Retry-Key`, so retrying after a timeout won't send duplicates.
 - `line_api.py` only connects to `api.line.me` and `api-data.line.me`, `line_docs.py` only connects to GitHub to fetch docs, and `webhook_tools.py` only calls the URL you give it (it sends the signature, never the secret); tokens/secrets never appear in the output.
 - The skill runs scripts on your machine (or in the AI tool's execution environment); you can read `SKILL.md` and `scripts/` before installing.
@@ -97,18 +101,28 @@ Official documentation this skill draws on: [LINE Developers](https://developers
 
 ## Test results
 
-`evals/evals.json` holds the 5 test scenarios used to develop this skill — debugging a webhook 401, looking up group-bot specs, publishing a rich menu, LIFF user authentication, and a code review of a group bot — with 49 grading criteria in total. `evals/files/richmenu/` is rich menu material with deliberately planted errors; `fake-env.txt` is a randomly generated fake token: when running scenario 3, copy it into the working folder and rename it to `.env` (the prompt says the token is in `.env`).
+There are 9 test scenarios:
 
-The most recent comparison used Claude Opus 5.5, with one run per scenario with and without the skill, graded blind:
+- 5 in `evals/evals.json`, with 49 grading criteria: debugging a webhook 401, looking up group-bot specs, publishing a rich menu, LIFF user authentication, and a code review of a group bot. `evals/files/richmenu/` is rich menu material with deliberately planted errors; `fake-env.txt` is a randomly generated fake token: when running scenario 3, copy it into the working folder and rename it to `.env` (the prompt says the token is in `.env`).
+- 4 folders under `evals/`, added in 1.2, with 45 criteria: old LIFF SDK versions blocked, MINI App service messages, a narrowcast nobody received, and taking down a tabbed rich menu.
 
-| Test | With skill | Without skill |
+**With and without the skill** (2026-12, version 1.2): 9 scenarios with Claude Sonnet 5.6, graded blind by Claude Opus 5.6. The runs without the skill could search the web and read the official docs themselves.
+
+| Scenario | With skill | Without skill |
 |---|---|---|
-| 5 scenarios, 49 grading criteria | 47/49 | 44/49 |
-| After revising the skill for the two failed criteria, scenarios 1 and 5 re-run (all five combined) | 49/49 | — |
-| Trigger test (10 prompts that should trigger the skill, 10 similar ones that shouldn't, 3 runs each) | All judged correctly | — |
+| Debugging a webhook 401 | 8/8 | 6/8 |
+| Looking up group-bot specs | 11/11 | 10/11 |
+| Publishing a rich menu | 10/10 | 9/10 |
+| LIFF user authentication | 10/10 | 8/10 |
+| Old LIFF SDK versions blocked | 10/10 | 9/10 |
+| Taking down a tabbed rich menu | 15/15 | 14/15 |
+| A narrowcast nobody received | 10/10 | 9/10 |
+| Group-bot code review, MINI App service messages | 20/20 | 20/20 |
+| Total | 94/94 | 85/94 |
 
-- 16% faster on average with the skill.
-- The biggest gaps were LIFF (a security warning about deprecated LIFF SDK versions, and re-logging in only when the token has expired) and publishing a rich menu (keeping the token off the command line, confirming before going live).
+- Both took about the same time; the runs with the skill used 13% more tokens.
+
+**Trigger test** (2026-12): 10 prompts that should trigger the skill and 10 similar ones that shouldn't, 3 runs each with Claude Opus 5.6. Version 1.2 was judged correctly in all 60 runs. The prompts are in `evals/trigger-queries.json`. Apart from Claude Code's built-in skills, only this skill was loaded, so results may differ when many other skills are installed.
 
 ## Contributing
 

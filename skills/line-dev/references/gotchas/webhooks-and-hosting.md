@@ -2,7 +2,7 @@
 
 Field-tested failure modes from production LINE bots, checked against the official docs. Each entry:
 **symptom or rule -> cause -> fix**, plus the page to re-check (paths relative to
-`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-10.
+`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-12.
 
 ## Contents
 1. Receiving and signatures
@@ -52,8 +52,9 @@ obvious later whether a 401 came from your code or from a gateway in front of it
 `events ?? []` and return 200. Re-check: `docs/messaging-api/verify-webhook-url/`.
 
 **Route by `event.type`, then `source.type` (user/group/room).** Events with a reply token: message,
-`messageEdited`, postback, follow, join, memberJoined. Without: unsend, unfollow, leave, memberLeft -
-anything you send for those is a push that counts toward the monthly quota. Which events arrive in 1:1 vs
+`messageEdited`, postback, follow, join, memberJoined, videoPlayComplete, beacon, accountLink, membership (none
+while the channel is in `standby`). Without: unsend, unfollow, leave, memberLeft - anything you send for those
+is a push that counts toward the monthly quota. Which events arrive in 1:1 vs
 group vs multi-person chats is tabled in `docs/messaging-api/receiving-messages/` (e.g. follow/unfollow are
 1:1 only - unfollow means the user blocked you; join/leave/memberJoined/memberLeft are group/room only; edit
 events are group-only at the time of writing).
@@ -140,7 +141,8 @@ buttons - fail loudly at startup when required settings are missing.
 
 **Local development** needs a public HTTPS URL with a valid certificate: tunnel (ngrok, cloudflared) +
 `line_api.py webhook-set` / `webhook-test`, and switch back afterwards (URL changes can take up to a minute
-to apply, at the time of writing). Re-check: `docs/messaging-api/ssl-tls-spec-of-the-webhook-source/`.
+to apply, at the time of writing). Re-check: `docs/messaging-api/ssl-tls-spec-of-the-webhook-source/`,
+`reference/messaging-api/#set-webhook-endpoint-url`.
 
 **Supabase Edge Functions specifics** (observed in production; verify for your setup): HTML responses are
 rewritten to `text/plain` with a sandbox CSP, so redirect (302) to your LIFF app instead of serving pages;

@@ -2,7 +2,7 @@
 
 Field-tested failure modes from production LINE bots, checked against the official docs. Each entry:
 **symptom or rule -> cause -> fix**, plus the page to re-check (paths relative to
-`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-10.
+`https://developers.line.biz/en/`). Numbers marked "(at the time of writing)" were checked in 2026-12.
 
 ## Contents
 1. Reply, push and the message quota
@@ -31,9 +31,10 @@ the user with silence. In 1:1 chats show the loading animation meanwhile.
 group of N members counts N, regardless of how many message objects it carries. Replies don't count.
 Reply-first design; put several objects in one message instead of several pushes; estimate volume for any
 scheduled/alerting feature (reminders x recipients x repeats) before building it; compare with
-`line_api.py quota` after a pilot. Whether the bot itself or members who blocked the account are counted
-isn't spelled out in the docs - measure with the delivery statistics endpoints instead of assuming.
-Re-check: `docs/messaging-api/pricing/` + the regional pricing page.
+`line_api.py quota` after a pilot. Sends to a user who blocked the account or to a user ID that doesn't
+exist aren't counted.
+Re-check: `docs/messaging-api/pricing/` + the regional pricing page. Prices changed recently (additional-message
+fees in Japan on 2026-10-01, plans and fees in Taiwan on 2026-11-01), so figures in older articles are wrong.
 
 **One outbound function.** Route all sends through one function that applies mute/audit, replies with the
 first <= 5 objects, pushes overflow or falls back to push deliberately, and returns `sentMessages[].id` (same
@@ -44,7 +45,8 @@ null because the 200 body wasn't JSON, the caller pushes a duplicate.
 won't fix it. Causes (at the time of writing): the month's quota is used up (stop sending, alert someone, fall
 back to reply/other channels); another narrowcast or LINE Official Account Manager delivery is still running
 and temporarily reserves messages (wait for it to finish, check again, then retry); or this send has more
-recipients than messages left - a group push needs one per member (send to fewer recipients).
+recipients than messages left - a group push needs one per member, and a narrowcast needs enough for the
+account's whole target reach unless you set a `limit` (send to fewer recipients).
 `line_api.py quota` shows what's left. Re-check: `docs/messaging-api/handling-http-429-errors/`.
 
 **200 is not delivery.** Push to someone who blocked the account, deleted their account, or isn't eligible
@@ -60,12 +62,13 @@ errors, 5xx and non-quota 429s, with backoff. Never blind-retry a reply.
 Re-check: `docs/messaging-api/retrying-api-request/`.
 
 **Recurring notifications.** Digests and reminders are the fastest way to burn quota - consider email or an
-in-app inbox. LINE Notify is discontinued; LIFF pages can't receive web push (they run in LINE's in-app
-browser).
+in-app inbox. LINE Notify is discontinued; LIFF pages opened inside LINE can't receive web push
+(the LIFF browser has no service workers at the time of writing).
 
 **Users stare at silence while an LLM thinks (1:1).** `POST /v2/bot/chat/loading/start` with `chatId=userId`
 shows a typing indicator (5-60 s in steps of 5 at the time of writing), only while the user is viewing the
-chat, on recent app versions, until your next message. Groups/rooms: not supported (400) - reply with a
+chat, on recent app versions, until your next message. Someone who isn't a friend of the account sees nothing
+even though the call returns 202. Groups/rooms: not supported (400) - reply with a
 short acknowledgement or nothing. Re-check: `docs/messaging-api/use-loading-indicator/`.
 
 **Bots that talk too much get kicked.** Provide a global and per-group mute (processing continues, output
@@ -74,10 +77,13 @@ stops; onboarding/consent messages bypass it) and throttle your own error notice
 ## 2. Flex Messages, actions, postbacks, quick replies
 
 **400 on send.** Validate first (`line_api.py validate push card.json`) - it names the failing property.
-Usual causes: missing `altText`; undocumented property names (use `paddingAll`/`paddingTop`/...); empty
-`text` in a component (skip empty fields instead); a label over its limit (limits depend on where the action
-is used - `reference/messaging-api/#action-object-label-spec`); one bad `uri`. Design in the Flex Message
-Simulator.
+Usual causes: missing `altText`, or one over 1500 characters (at the time of writing); undocumented property
+names (use `paddingAll`/`paddingTop`/...); empty `text` in a component (skip empty fields instead); a label over
+its limit (limits depend on where the action is used - `reference/messaging-api/#action-object-label-spec`); one
+bad `uri`; **boxes nested more than 20 levels** - rejected only since 2026-11-19, so a generator that used to work
+can start failing (the outermost box is level 1; other components may still sit in a level-20 box; flatten
+wrapper boxes that hold a single child). Design in the Flex Message Simulator.
+Re-check: `reference/messaging-api/#box`.
 
 **One bad URI rejects the whole message.** URI actions accept only `http`, `https`, `line`, `tel` (no
 `mailto:`), up to 10,000 characters (imagemap and video `linkUri`: 1000), percent-encoded UTF-8 (at the time
@@ -103,16 +109,16 @@ taps, redeliveries) as silent no-ops. Anyone in a group can tap any card, foreve
 the event's reply token (free). Message actions likewise post visible text - fine for a "/command" interface,
 noisy in groups.
 
-**Compact group cards:** `size: "micro"`/`"kilo"` bubbles, `box`-level actions for small "pill" buttons (the
-`button` component is large), deep links into LIFF (`https://liff.line.me/{liffId}?item=123`; the params
-arrive directly or inside `liff.state`).
+**Compact group cards:** `size: "micro"`/`"kilo"` bubbles (leaving `size` out gives `mega`), `box`-level actions
+for small "pill" buttons (the `button` component is large), deep links into LIFF
+(`https://liff.line.me/{liffId}?item=123`; the params arrive directly or inside `liff.state`).
 
 **No state-changing GET links** (in chat or email): link scanners and previews open them before the user
 does. Link into LIFF and act there with a verified identity, or use postbacks.
 
-**Quick reply buttons** disappear when one is tapped (camera/location/datetime ones stay until used) or when
-anyone sends a new message; max 13 per message (at the time of writing). Not persistent navigation - that's
-the rich menu. Re-check: `docs/messaging-api/using-quick-reply/`.
+**Quick reply buttons** disappear when one is tapped (camera, camera roll, location and datetime ones stay until
+used) or when anyone sends a new message; max 13 per message (at the time of writing). For persistent
+navigation use the rich menu. Re-check: `docs/messaging-api/using-quick-reply/`.
 
 **Actions with app-version or chat-type constraints** (postback `inputOption`, datetime picker, camera,
 clipboard): check `docs/messaging-api/actions/` first.
@@ -121,9 +127,10 @@ clipboard): check `docs/messaging-api/actions/` first.
 
 **Downloading content.** `GET https://api-data.line.me/v2/bot/message/{id}/content`, only when
 `contentProvider.type === "line"` (`external` = a URL you fetch yourself). Video/audio: poll
-`.../content/transcoding` until `succeeded` (images/files don't need it). Treat anything but 200 as "not
-available" - **202 passes `res.ok`** and you'd store an empty file. Content is deleted after an undisclosed
-period: download promptly (in the background). Re-check: `reference/messaging-api/#get-content`.
+`.../content/transcoding` until `succeeded`, and stop on `failed` or after a time limit (images/files don't need
+it). Treat anything but 200 as "not available" - **202 passes `res.ok`** and you'd store an empty file. Content
+is deleted after an undisclosed period: download promptly (in the background). Re-check:
+`reference/messaging-api/#get-content`.
 
 **Check the size before downloading** - `message.fileSize` exists on file messages only; for images, video
 and audio stream the download with a byte cap - and reject oversized files without buffering them; on failure

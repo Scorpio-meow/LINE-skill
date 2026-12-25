@@ -52,8 +52,8 @@ python3 scripts/line_docs.py section "liff.getIDToken()" --product liff
   ending in `#<anchor>)` - the link text is usually the heading. Some headings repeat (`wh-text` and `f-text`
   are both "Text"), so check the parent section. Without a shell, fetch the site URL with the anchor using
   your web-fetch tool and a pointed prompt.
-- *Full-text search*: `git clone --depth 1 --filter=blob:none --sparse https://github.com/line/line-developers-docs-source`
-  then `git sparse-checkout set docs/en` and grep.
+- *Full-text search*: `git clone --depth 1 --filter=blob:none --sparse
+  https://github.com/line/line-developers-docs-source` then `git sparse-checkout set docs/en` and grep.
 - *Exact schemas / enums*: LINE's OpenAPI specs (section 7) are authoritative for field names and types.
 
 **Not in the Markdown mirror (site only):** the glossary (`/en/glossary/`), FAQ (`/en/faq/`) and news
@@ -62,7 +62,8 @@ item's title; individual news pages are client-rendered, so open them with a web
 the topic is volatile (pricing, quotas, deprecations, new event types) or the docs look inconsistent.
 
 **Pricing / free message quota** depends on the account's country and plan and changes over time - follow
-the regional links on the pricing page; never quote a number from memory. Japanese (`/ja/`) pages exist for
+the regional links on the pricing page; never quote a number from memory (Japan's additional-message fees
+changed on 2026-10-01 and Taiwan's plans on 2026-11-01, so older articles are wrong). Japanese (`/ja/`) pages exist for
 every English page; useful when an English page is ambiguous.
 
 ## 2. Messaging API - guides (`https://developers.line.biz/en/docs/messaging-api/<page>/`)
@@ -124,16 +125,21 @@ Common specs: `common-specifications`, `domain-name` (api.line.me vs api-data.li
 | Users & groups | `get-profile`, `get-follower-ids`, `get-group-summary`, `get-members-group-count`, `get-group-member-user-ids`, `get-group-member-profile`, `leave-group`, `get-room-member-profile`, `get-members-room-count`, `leave-room` |
 | Content | `get-content`, `verify-video-or-audio-preparation-status` |
 | Chat UI | `display-a-loading-indicator`, `mark-as-read` |
+| Audiences | `manage-audience-group`, `create-upload-audience-group`, `create-upload-audience-group-by-file`, `create-click-audience-group`, `create-imp-audience-group`, `get-audience-group` |
+| Narrowcast | `narrowcast-recipient`, `narrowcast-demographic-filter`, `send-narrowcast-limit`, `send-narrowcast-message-restrictions`, `send-narrowcast-message-cautions`, `get-narrowcast-progress-status` |
+| Statistics | `get-number-of-followers`, `get-message-event`, `get-statistics-per-unit`, `get-a-list-of-unit-names-assigned-during-this-month`, `get-rich-menu-insight-summary`, `get-rich-menu-insight-daily` |
+| Coupons, membership | `create-coupon`, `discontinue-coupon`, `get-coupons-list`, `get-coupon`, `get-membership-plans`, `get-a-users-membership-subscription-status`, `get-membership-user-ids` |
 | Rich menu | `rich-menu`, `rich-menu-object`, `validate-rich-menu-object`, `create-rich-menu`, `upload-rich-menu-image`, `upload-rich-menu-image-requirements`, `set-default-rich-menu`, `link-rich-menu-to-user`, `link-rich-menu-to-user-conditions`, `unlink-rich-menu-from-user`, `get-rich-menu-list`, `get-rich-menu`, `delete-rich-menu`, `rich-menu-alias`, `create-rich-menu-alias` |
 | Tokens | `issue-stateless-channel-access-token`, `issue-shortlived-channel-access-token`, `issue-channel-access-token-v2-1`, `revoke-channel-access-token-v2-1`, `revoke-longlived-or-shortlived-channel-access-token`, `issue-link-token` |
 | Bot | `get-bot-info` |
 
 ## 4. LIFF
 
-Check `release-notes` first when touching LIFF code: its newest section warns about deprecated SDK versions
-(at the time of writing v2.20.0-v2.31.0, an XSS that LINE planned to restrict on the platform around
-2026-11-24 - update to v2.31.1+;
-details in `https://developers.line.biz/en/news/2026/10/20/liff-sdk-issue/` and `gotchas/liff-and-login.md`).
+Check `release-notes` first when touching LIFF code, and read back to the version in use: warnings about
+deprecated SDK versions sit in the sections of individual releases, not always in the newest one (at the time of
+writing v2.20.0-v2.31.0, an XSS that LINE has blocked since 2026-11-24/25 - update to v2.31.1+; details in
+`https://developers.line.biz/en/news/2026/11/24/liff-sdk-issue/`, the advisories at
+`https://github.com/line/liff/security/advisories`, and `gotchas/liff-and-login.md`).
 
 Guides (`https://developers.line.biz/en/docs/liff/<page>/`): `overview`, `getting-started`,
 `registering-liff-apps`, `developing-liff-apps` (init, behaviour, closing), `opening-liff-app`
@@ -152,6 +158,28 @@ Reference (`https://developers.line.biz/en/reference/liff/#<anchor>`): `initiali
 `is-api-available`, `liff-errors`, `use`.
 LIFF server API (manage LIFF apps): `https://developers.line.biz/en/reference/liff-server/`.
 
+### LINE MINI App
+
+Guides (`https://developers.line.biz/en/docs/line-mini-app/<page>/`; traps in `gotchas/mini-app.md`):
+
+| Topic | `<page>` |
+|---|---|
+| What it is, differences from LIFF, verified vs unverified | `discover/introduction`, `discover/custom-features`, `discover/builtin-features`, `discover/specifications` |
+| Console, the three internal channels, tokens | `discover/console-guide`, `develop/configure-console` |
+| Getting started, converting a web app | `quickstart`, `develop/develop-overview`, `develop/web-to-mini-app` |
+| Service messages | `develop/service-messages` |
+| Consent, external browsers, re-entry screens | `develop/channel-consent-simplification`, `develop/external-browser`, `develop/design-re-entry-screen` |
+| Links, custom path, sharing, home-screen shortcut | `develop/permanent-links`, `develop/custom-path`, `develop/share-messages`, `develop/add-to-home-screen` |
+| Payments, in-app purchase | `develop/payment`, `in-app-purchase/overview`, `in-app-purchase/implement-in-app-purchase` |
+| Common Profile Quick-fill (address/phone autofill) | `quick-fill/overview` |
+| Review, updating a verified app | `submit/submission-guide`, `service/update-service` |
+| Official Account link, add-friend option, ads | `service/line-mini-app-oa`, `service/add-friend-option`, `service/line-mini-app-ads` |
+| Guidelines, performance | `development-guidelines`, `develop/performance-guidelines` |
+
+Reference (`https://developers.line.biz/en/reference/line-mini-app/#<anchor>`): `issue-notification-token`,
+`send-service-message`, `quick-fill`, `get-common-profile`, `in-app-purchase`.
+Policy: `https://terms2.line.me/LINE_MINI_App?lang=en`.
+
 ## 5. LINE Login
 
 Guides (`https://developers.line.biz/en/docs/line-login/<page>/`): `overview`, `getting-started`,
@@ -167,17 +195,21 @@ Reference (`https://developers.line.biz/en/reference/line-login/#<anchor>`): `is
 
 ## 6. Accounts, channels, tokens, console
 
-- Channel access token types (validity, how many per channel): `https://developers.line.biz/en/docs/basics/channel-access-token/`
+- Channel access token types (validity, how many per channel):
+  `https://developers.line.biz/en/docs/basics/channel-access-token/`
 - User profile basics: `https://developers.line.biz/en/docs/basics/user-profile/`
-- Console overview / roles / notifications: `https://developers.line.biz/en/docs/line-developers-console/{overview,managing-roles,notification,login-account}/`
-- Provider & channel best practices (**channels can't move between providers; user IDs are per provider**): `https://developers.line.biz/en/docs/line-developers-console/best-practices-for-provider-and-channel-management/`
+- Console overview / roles / notifications:
+  `https://developers.line.biz/en/docs/line-developers-console/{overview,managing-roles,notification,login-account}/`
+- Provider & channel best practices (**channels can't move between providers; user IDs are per provider**):
+  `https://developers.line.biz/en/docs/line-developers-console/best-practices-for-provider-and-channel-management/`
 - Glossary: `https://developers.line.biz/en/glossary/` · FAQ: `https://developers.line.biz/en/faq/`
-- LINE Developers Console: `https://developers.line.biz/console/` · LINE Official Account Manager (auto-reply, greeting, response mode, plan): `https://manager.line.biz/`
-- LINE MINI App docs/reference: `https://developers.line.biz/en/docs/line-mini-app/`, `https://developers.line.biz/en/reference/line-mini-app/`
+- LINE Developers Console: `https://developers.line.biz/console/` · LINE Official Account Manager (auto-reply,
+  greeting, response mode, plan): `https://manager.line.biz/`
 
 ## 7. Tools, SDKs, machine-readable specs
 
-- Flex Message Simulator: `https://developers.line.biz/flex-simulator/`
+- Flex Message Simulator: `https://developers.line.biz/flex-simulator/` (the API Playground in the reference was
+  discontinued on 2026-11-30; use `scripts/line_api.py` or curl)
 - Official SDKs: `https://github.com/line/line-bot-sdk-{nodejs,python,go,java,php,ruby,perl}`
 - LINE OpenAPI specs (authoritative schemas; generate clients): `https://github.com/line/line-openapi` -
   raw files at `https://raw.githubusercontent.com/line/line-openapi/main/<file>` with `<file>` =
@@ -185,11 +217,22 @@ Reference (`https://developers.line.biz/en/reference/line-login/#<anchor>`): `is
   `manage-audience.yml`, `liff.yml`, `shop.yml`, `module.yml`, `module-attach.yml`
 - LIFF tooling: `https://github.com/line/liff-cli`, `https://github.com/line/create-liff-app`,
   `https://github.com/line/liff-inspector`, `https://github.com/line/liff-mock`,
-  `https://github.com/line/liff-playground`, npm `@line/liff`
+  `https://github.com/line/liff-playground`, npm `@line/liff`; starter app
+  `https://github.com/line/line-liff-v2-starter`
+- LINE Login native SDKs: `https://github.com/line/line-sdk-android`, `https://github.com/line/line-sdk-ios-swift`,
+  `https://github.com/line/flutter_line_sdk`
+- Page index for AI tools: `https://developers.line.biz/llms.txt`
+- Official MCP server (connects an AI agent to a LINE Official Account; LINE labels it a preview):
+  `https://github.com/line/line-bot-mcp-server`, npm `@line/line-bot-mcp-server`. Covers push, broadcast,
+  profiles, followers, quota and rich menus; the README has the current tool list and setup. Its tools have
+  no dry run: a push or broadcast call sends immediately, and `create_rich_menu` also sets the new menu as
+  the default. Confirm with the user before calling them. It reads the token from `CHANNEL_ACCESS_TOKEN`,
+  not the `LINE_CHANNEL_ACCESS_TOKEN` that `scripts/line_api.py` uses.
 
 ## 8. Status, news, deprecations
 
-- LINE API Status (outages): `https://api.line-status.info/` · outage reports: `https://developers.line.biz/en/news/tags/outage-report/`
+- LINE API Status (outages): `https://api.line-status.info/` · outage reports:
+  `https://developers.line.biz/en/news/tags/outage-report/`
 - News (new features, spec changes): `https://developers.line.biz/en/news/`
 - End-of-life announcements: `https://developers.line.biz/en/news/tags/end-of-life/` - check here before
   recommending any older feature. Example: LINE Notify was discontinued in 2025; notifications now go

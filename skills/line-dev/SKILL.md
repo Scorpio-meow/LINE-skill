@@ -1,11 +1,11 @@
 ---
 name: line-dev
-description: Build, review, debug and operate LINE (LY Corporation) bots and apps - Messaging API webhooks, reply/push messages, Flex Messages, rich menus (圖文選單), group-chat bots, LIFF apps and LINE Login - and call the LINE API directly (send a test message, deploy a rich menu, check the monthly quota, set or test the webhook URL). Use this skill whenever the user mentions a LINE Bot, LINE 官方帳號 / LINE Official Account / LINE公式アカウント, channel access token or channel secret, x-line-signature, reply token, push quota, Flex Message, rich menu, LIFF, LINE Login, the LINE Developers Console, a LINE Developers notice email (e.g. "update the LIFF SDK"), migrating off LINE Notify, or a bot in LINE groups (LINE 群組機器人) - even when it looks like a generic webhook, Node, Python or serverless question. Also use it for any question about LINE API limits, pricing or message counting, error codes or event behaviour, because those change often and must be checked against the live official docs.
+description: Build, review, debug and operate LINE (LY Corporation) bots and apps - Messaging API webhooks, reply/push messages, Flex Messages, rich menus (圖文選單), group-chat bots, LIFF, LINE MINI Apps, LINE Login, audiences/narrowcast (分眾), coupons and message statistics - and call the LINE API directly (send a test message, deploy a rich menu, check the quota, set the webhook URL). Use this skill whenever the user mentions a LINE Bot, LINE 官方帳號 / LINE Official Account / LINE公式アカウント, channel access token or channel secret, x-line-signature, reply token, push quota, Flex Message, rich menu, LIFF, LINE MINI App, LINE Login, the LINE Developers Console or its notice emails (e.g. "update the LIFF SDK"), migrating off LINE Notify, or a bot in LINE groups (LINE 群組機器人) - even when it looks like a generic webhook, Node, Python or serverless question. Also use it for any question about LINE API limits, pricing, message counting, error codes or event behaviour, because those change often and must be checked against the live docs.
 license: MIT
 compatibility: Scripts need Python 3.8+ (standard library only; git optional for full-text doc search). Doc lookups need web access to raw.githubusercontent.com, github.com (git) or developers.line.biz; API operations need access to api.line.me and a channel access token.
 metadata:
   author: Scorpio-meow
-  version: "1.1"
+  version: "1.2"
 ---
 
 # LINE platform development
@@ -19,9 +19,13 @@ metadata:
 Gotcha files (read only the ones that match the task):
 `webhooks-and-hosting.md` (signatures, timeouts, dedupe, Supabase/Vercel/Workers traps) ·
 `messaging.md` (reply vs push, quota, Flex, postbacks, media, long text, quotes/unsend) ·
-`groups-and-mentions.md` (joining, members/profiles, scoping, mentions/textV2) · `rich-menus.md` ·
+`groups-and-mentions.md` (joining, members/profiles, scoping, mentions/textV2) ·
+`rich-menus.md` (images, tabs, who sees which menu, taking a menu down) ·
 `liff-and-login.md` (SDK versions and security updates, ID-token verification, expiry/re-login, provider/userId) ·
-`security-and-architecture.md` (tokens, LLM-bot patterns, testing).
+`mini-app.md` (three internal channels, verified vs unverified, review, service messages; read with
+`liff-and-login.md`) ·
+`audiences-and-insights.md` (who to target and how, narrowcast that reaches nobody, statistics, coupons, membership) ·
+`security-and-architecture.md` (tokens, provider ownership for client work, LLM-bot patterns, testing).
 
 ## The one rule: verify LINE facts against the live docs
 
@@ -59,12 +63,18 @@ regional page; the docs' example table is Japan's), deprecations, recently added
   `altText`; validate endpoints check a message without sending it.
 - **LIFF / LINE Login.** Verify the ID token server-side with the **LINE Login channel ID**; tokens expire
   and the SDK keeps returning the cached one.
+- **LINE MINI App.** A LIFF app on its own channel type, with separate IDs and endpoints for development, review
+  and production. Several features, service messages among them, need LINE's verification review first.
+- **Accepted is not delivered.** Narrowcasts, audiences and rich menu batches run in the background after a 202;
+  poll their status before reporting success.
 - **Account settings fight your bot.** Auto-reply and greeting messages are on by default; "Use webhook"
   must be on (console / LINE Official Account Manager).
 
 ## Building, reviewing and debugging
 
-1. **Scope.** Fix the reported problem with the smallest change that works, and explain the cause. Put
+1. **Scope.** Fix the reported problem with the smallest change that works, and explain the cause. When a cause,
+   a fix or a warning rests on a LINE rule, link its docs page in the same sentence, also in a summary at the top:
+   those are the claims the user acts on and most needs to check. Put
    production hardening (dedupe tables, queues, retries, chunking, monitoring) in a short "worth doing
    next" list instead of adding it - no new tables, migrations, dependencies or deploy steps unless the user
    asked for production-ready code or the fix needs them. "Smallest" never means "partly right": when the
@@ -78,15 +88,18 @@ regional page; the docs' example table is Japan's), deprecations, recently added
    compare, reject bad signatures (4xx) before any work, 200 for an empty `events` array, fast acknowledgement
    with background processing, tolerate unknown event types/fields, check LINE API responses and log
    `x-line-request-id`. If background work answers with the reply token, bound it - a timeout on the slow
-   call plus a fallback reply - so something still goes out while the single-use token is valid, and tell
-   the user what happens past that window (push costs quota).
+   call plus a fallback reply - so something still goes out while the token is valid. Tell the user why it is
+   built that way: the token works only once and only briefly (look up the current figure), so an interim
+   "working on it" reply uses it up, and anything sent after that is a push that costs quota.
 4. **Verify your fix yourself** without a phone: `scripts/webhook_tools.py selftest <url>` (Verify ping, signed
    event, bad/missing signature, timing) and `simulate <url> <type>` (text, mention, image, sticker, postback,
    follow, unfollow, join, leave, memberJoined, memberLeft, unsend, verify); `sign`/`verify` for captured
    bodies; `sample <type>` for fixtures. Report what you ran and what you couldn't (e.g. the real platform).
-5. **Tests the user should run** must be self-contained - curl + openssl, or a small script you include -
-   because the skill's scripts live where you (the agent) run, not necessarily on the user's machine
-   (template in `security-and-architecture.md`).
+5. **Give the user a test to run** whenever you write or fix a webhook handler: a correctly signed request and
+   the result to expect. Unlike the console's Verify button, it shows them the response, so they can tell
+   whether the platform or their code refused it. Make it self-contained - curl + openssl, or a small script
+   you include - because the skill's scripts live where you (the agent) run, not necessarily on the user's
+   machine (template in `security-and-architecture.md`).
 6. **Check the account side** when behaviour is odd: `line_api.py info` (chatMode), `webhook-info`,
    auto-reply/greeting settings in LINE Official Account Manager.
 
@@ -118,11 +131,13 @@ process lists, logs) - use the script's `--env-file`.
 **Safety tiers** - messages reach real people and cost quota, and some changes (default rich menu, webhook
 URL) instantly affect every user; none of it can be unsent quietly.
 1. *Read-only* - run freely: `info`, `quota`, `webhook-info`, `profile`, `group-summary`, `group-count`,
-   `group-member`, `richmenu-list`, `richmenu-get`, `richmenu-default`, `content`.
+   `group-member`, `richmenu-list`, `richmenu-get`, `richmenu-default`, `content`, `followers`, `message-stats`,
+   `narrowcast-status`.
 2. *Validation* - run freely, nothing is delivered: `validate <reply|push|...> file.json`,
    `richmenu-validate menu.json --image menu.png` (local pre-flight checks plus the API's validator).
 3. *Writes* - `push`, `multicast`, `broadcast`, `webhook-set`, `richmenu-deploy`, `richmenu-set-default`,
-   `richmenu-link`, `richmenu-delete`, `group-leave`, `call` with POST/PUT/DELETE. Without `--yes` they only
+   `richmenu-clear-default`, `richmenu-link`, `richmenu-unlink`, `richmenu-delete`, `group-leave`, `call` with
+   POST/PUT/DELETE. Without `--yes` they only
    validate and print the exact request plus notes (recipient type, group size, quota left). Re-run with
    `--yes` when the user explicitly asked for this exact action, target and content and the dry run showed
    nothing surprising, or after they confirmed the dry run. Always confirm first when you wrote the content,
@@ -136,12 +151,15 @@ Workflow details:
   `richmenu-default` afterwards.
 - When you fix inputs (shorter text, compressed image), write new files next to the originals and say what
   you changed; let the user approve wording changes.
-- Sends carry an `X-Line-Retry-Key`, reused on retries, so a timeout never duplicates a message.
+- Sends carry an `X-Line-Retry-Key`, reused on retries, so a timeout never duplicates a message. Keep the
+  printed `x-line-request-id` of a broadcast: statistics and click/impression audiences need it.
+- `validate` proves a Flex Message is accepted, not that it looks right. Have the user check it in the Flex Message
+  Simulator, or send it to their own account first.
 - On errors the script prints status, a hint, LINE's error body and `x-line-request-id`. 401 = invalid,
-  expired, revoked or wrong-channel token: stop and ask for the right token; if their bot is live, warn that
-  reissuing the long-lived token breaks it. A 429 `You have reached your monthly limit.` isn't a rate limit:
-  this send lacks messages right now (quota used up, reserved by another delivery, or too many recipients) -
-  see `references/gotchas/messaging.md`.
+  expired or revoked token, or one that isn't a Messaging API token: stop and ask for the right token; if their
+  bot is live, warn that reissuing the long-lived token breaks it. A 429 `You have reached your monthly limit.`
+  isn't a rate limit: this send lacks messages right now (quota used up, reserved by another delivery, or too many
+  recipients; a narrowcast needs enough for the whole target reach) - see `references/gotchas/messaging.md`.
 - Anything without a subcommand: `line_api.py call METHOD /v2/bot/... --data body.json` (writes still need
   `--yes`).
 

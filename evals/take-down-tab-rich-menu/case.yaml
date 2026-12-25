@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: take-down-tab-rich-menu
+expected_outcome: |
+  說明刪除選單後，使用者重進聊天室前仍看得到；腳本依序刪 alias、批次解除綁定並查進度、
+  等待後再解除一次、清除預設選單、最後才刪選單，並保留 richMenuId 供查詢成效。

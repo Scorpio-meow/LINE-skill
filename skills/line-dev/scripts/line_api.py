@@ -16,6 +16,7 @@ Official reference: https://developers.line.biz/en/reference/messaging-api/
 """
 
 import argparse
+import datetime
 import json
 import os
 import struct
@@ -32,10 +33,12 @@ API_DATA = "https://api-data.line.me"  # content download + rich menu image uplo
 REF = "https://developers.line.biz/en/reference/messaging-api/"
 
 # Pre-flight limits checked locally before calling the API. They mirror the official
-# reference as of 2026-10; the API's own validate endpoints are authoritative.
+# reference as of 2026-12; the API's own validate endpoints are authoritative.
 MAX_MESSAGES_PER_REQUEST = 5          # REF#send-push-message ("Max: 5")
 MAX_MULTICAST_RECIPIENTS = 500        # REF#send-multicast-message
 RICHMENU_MAX_IMAGE_BYTES = 1024 * 1024  # REF#upload-rich-menu-image-requirements
+RICHMENU_MIN_TAP_RATIO = 24 / 400
+UTC_PLUS_9 = datetime.timezone(datetime.timedelta(hours=9))
 
 EXIT_OK, EXIT_API_ERROR, EXIT_USAGE, EXIT_NO_TOKEN = 0, 1, 2, 3
 
@@ -154,7 +157,7 @@ def request(method, url, token, body=None, content_type="application/json",
 
 HINTS = {
     400: "Bad request - read 'message'/'details' below; for message bodies run the validate command.",
-    401: "Unauthorized - token missing/invalid/expired/revoked, or it belongs to a different channel.",
+    401: "Unauthorized - token missing/invalid/expired/revoked, or not a Messaging API token.",
     403: "Forbidden - this account/plan can't use this endpoint (some need a verified/premium account or a special agreement).",
     404: "Not found - wrong ID, or the user/group isn't reachable by this bot (blocked, left, different provider).",
     409: "Conflict - a request with this X-Line-Retry-Key was already accepted (not sent twice).",
@@ -168,7 +171,14 @@ HINTS = {
 }
 
 
-def report(res, label=None, print_body=True):
+DEFAULT_RICHMENU_HINTS = {
+    403: "the API has no default rich menu; the one users see is set elsewhere, such as in LINE Official Account "
+         "Manager, and has to be changed there.",
+    404: "no default rich menu is set.",
+}
+
+
+def report(res, label=None, print_body=True, hints=None):
     """Print a result. Returns exit code."""
     if res.ok:
         if print_body:
@@ -177,7 +187,7 @@ def report(res, label=None, print_body=True):
         return EXIT_OK
     err(f"HTTP {res.status}{' on ' + label if label else ''}"
         f"  x-line-request-id={res.request_id or '-'}")
-    hint = HINTS.get(res.status) or ("LINE Platform error - retry later; check https://api.line-status.info/"
+    hint = (hints or {}).get(res.status) or HINTS.get(res.status) or ("LINE Platform error - retry later; check https://api.line-status.info/"
                                      if res.status >= 500 else None)
     if hint:
         err("hint: " + hint)
@@ -434,6 +444,85 @@ def cmd_content(args):
     return EXIT_OK
 
 
+# --------------------------------------------------------------------------- statistics
+
+def yyyymmdd(value):
+    try:
+        if len(value) != 8:
+            raise ValueError
+        datetime.datetime.strptime(value, "%Y%m%d")
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a yyyymmdd date, e.g. 20260131")
+    return value
+
+
+def cmd_followers(args):
+    date = args.date
+    if not date:
+        date = (datetime.datetime.now(UTC_PLUS_9) - datetime.timedelta(days=1)).strftime("%Y%m%d")
+    token = get_token(args)
+    res = request("GET", f"{API}/v2/bot/insight/followers?date={date}", token, timeout=args.timeout)
+    code = report(res, f"insight/followers {date} (UTC+9)")
+    if res.ok:
+        status = res.json().get("status")
+        if status == "ready":
+            print("note: 'followers' counts everyone who ever added the account and never goes down; "
+                  "'targetedReaches' is the reach for attribute targeting.")
+        else:
+            print(f"note: status is {status!r}; numbers are usually ready about a day after the date.")
+    return code
+
+
+def cmd_message_stats(args):
+    if args.request_id:
+        if args.date_from or args.date_to:
+            err("--from/--to only apply to --unit.")
+            return EXIT_USAGE
+        query = {"requestId": args.request_id}
+        path = "/v2/bot/insight/message/event"
+    else:
+        if not (args.date_from and args.date_to):
+            err("--unit needs --from and --to (yyyymmdd).")
+            return EXIT_USAGE
+        query = {"customAggregationUnit": args.unit, "from": args.date_from, "to": args.date_to}
+        path = "/v2/bot/insight/message/event/aggregation"
+    token = get_token(args)
+    res = request("GET", f"{API}{path}?{urllib.parse.urlencode(query)}", token, timeout=args.timeout)
+    code = report(res, "message statistics")
+    if res.ok:
+        print("note: null means fewer than 20 people (hidden for privacy), not zero. Statistics stop "
+              "updating 14 days after sending.")
+    return code
+
+
+NARROWCAST_ERRORS = {
+    1: "internal error at LINE",
+    2: "not enough recipients (attribute/audience sends need at least 50)",
+    3: "conflict: a request that was already accepted was retried",
+    4: "one of the audiences has fewer than 50 people",
+    5: "cancelled: forbidPartialDelivery is set and not everyone could be reached within the limit",
+}
+
+
+def cmd_narrowcast_status(args):
+    token = get_token(args)
+    query = urllib.parse.urlencode({"requestId": args.request_id})
+    res = request("GET", f"{API}/v2/bot/message/progress/narrowcast?{query}", token, timeout=args.timeout)
+    code = report(res, "narrowcast progress")
+    if res.ok:
+        d = res.json()
+        phase = d.get("phase")
+        if phase in ("waiting", "sending"):
+            print("note: still running; quota is reserved for the account's whole target reach until it ends.")
+        elif phase == "failed":
+            print(f"failed: {NARROWCAST_ERRORS.get(d.get('errorCode'), 'see failedDescription')}")
+        elif d.get("failureCount"):
+            print(f"note: {d['failureCount']} recipient(s) were not reached.")
+    elif res.status == 404:
+        err("Status is available for 14 days, and only for the request ID of a narrowcast.")
+    return code
+
+
 # --------------------------------------------------------------------------- webhook
 
 def cmd_webhook_test(args):
@@ -545,6 +634,9 @@ def check_richmenu_local(menu, image_path=None):
             if x < rx + rw and rx < x + bw and y < ry + rh and ry < y + bh:
                 warnings.append(f"areas[{i}] overlaps areas[{j}] - a tap there is ambiguous.")
         rects.append((x, y, bw, bh))
+        if isinstance(w, int) and 0 < min(bw, bh) < w * RICHMENU_MIN_TAP_RATIO:
+            warnings.append(f"areas[{i}] is {bw}x{bh}; on a phone that is under about 24 pt on one side and hard "
+                            f"to tap (usability advice, not a LINE rule).")
         if "action" not in a:
             errors.append(f"areas[{i}] has no action.")
     if image_path:
@@ -628,8 +720,8 @@ def cmd_richmenu_deploy(args):
             if cur.ok:
                 print(f"note: current default rich menu: {cur.json().get('richMenuId')} "
                       f"(it stays on the account; delete it later if unused)")
-            elif cur.status == 404:
-                print("note: no default rich menu is set right now.")
+            elif cur.status in DEFAULT_RICHMENU_HINTS:
+                print(f"note: {DEFAULT_RICHMENU_HINTS[cur.status]}")
         print("note: per-user linked menus override the default; a rich menu image can't be replaced "
               "later - to change the picture, deploy a new menu.")
         return EXIT_OK
@@ -749,6 +841,16 @@ def build_parser():
 
     add("info", "bot info: userId, basicId, displayName, chatMode (GET /v2/bot/info)")
     add("quota", "monthly message quota and usage")
+    s = add("followers", "friend count, reach and blocks for a date")
+    s.add_argument("--date", type=yyyymmdd, help="yyyymmdd in UTC+9 (default: yesterday)")
+    s = add("message-stats", "opens/clicks of a broadcast/narrowcast (--request-id) or a unit (--unit)")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--request-id", help="x-line-request-id of the broadcast/narrowcast")
+    g.add_argument("--unit", help="customAggregationUnits name used on push/multicast messages")
+    s.add_argument("--from", dest="date_from", type=yyyymmdd, help="yyyymmdd, with --unit")
+    s.add_argument("--to", dest="date_to", type=yyyymmdd, help="yyyymmdd, with --unit")
+    s = add("narrowcast-status", "progress and result of a narrowcast")
+    s.add_argument("request_id", help="x-line-request-id of the narrowcast request")
     add("webhook-info", "current webhook URL and whether it is active")
     s = add("webhook-test", "ask LINE to send a test webhook to the configured (or given) URL")
     s.add_argument("--url")
@@ -805,6 +907,7 @@ def build_parser():
     s.add_argument("image")
     s = add("richmenu-set-default", "set default rich menu for all users [write]", parents=[write])
     s.add_argument("rich_menu_id")
+    add("richmenu-clear-default", "stop showing the default rich menu [write]", parents=[write])
     s = add("richmenu-link", "link a rich menu to one user [write]", parents=[write])
     s.add_argument("user_id")
     s.add_argument("rich_menu_id")
@@ -843,6 +946,12 @@ def main(argv=None):
         return simple_get(args, f"{API}/v2/bot/info", "info")
     if c == "quota":
         return cmd_quota(args)
+    if c == "followers":
+        return cmd_followers(args)
+    if c == "message-stats":
+        return cmd_message_stats(args)
+    if c == "narrowcast-status":
+        return cmd_narrowcast_status(args)
     if c == "webhook-info":
         return simple_get(args, f"{API}/v2/bot/channel/webhook/endpoint", "webhook/endpoint")
     if c == "webhook-test":
@@ -871,7 +980,8 @@ def main(argv=None):
     if c == "richmenu-list":
         return simple_get(args, f"{API}/v2/bot/richmenu/list", "richmenu list")
     if c == "richmenu-default":
-        return simple_get(args, f"{API}/v2/bot/user/all/richmenu", "default richmenu")
+        res = request("GET", f"{API}/v2/bot/user/all/richmenu", get_token(args), timeout=args.timeout)
+        return report(res, "default richmenu", hints=DEFAULT_RICHMENU_HINTS)
     if c == "richmenu-get":
         return simple_get(args, f"{API}/v2/bot/richmenu/{path_seg(args.rich_menu_id)}", "richmenu get")
     if c == "richmenu-validate":
@@ -884,6 +994,18 @@ def main(argv=None):
         return guarded(args, "POST", f"{API}/v2/bot/user/all/richmenu/{path_seg(args.rich_menu_id)}",
                        label="set default richmenu",
                        notes=["applies to every user without a per-user menu."])
+    if c == "richmenu-clear-default":
+        notes = ["applies to every user without a per-user menu; per-user menus stay.",
+                 "a default menu set in LINE Official Account Manager can't be cleared through the API."]
+        token = get_token(args, required=False)
+        if token and not args.yes:
+            cur = request("GET", f"{API}/v2/bot/user/all/richmenu", token, timeout=args.timeout)
+            if cur.ok:
+                notes.insert(0, f"current default (note it for rollback): {cur.json().get('richMenuId')}")
+            elif cur.status in DEFAULT_RICHMENU_HINTS:
+                notes.insert(0, DEFAULT_RICHMENU_HINTS[cur.status])
+        return guarded(args, "DELETE", f"{API}/v2/bot/user/all/richmenu", label="clear default richmenu",
+                       notes=notes)
     if c == "richmenu-link":
         return guarded(args, "POST", f"{API}/v2/bot/user/{path_seg(args.user_id)}/richmenu/"
                                      f"{path_seg(args.rich_menu_id)}", label="link richmenu")

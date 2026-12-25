@@ -71,7 +71,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Python 3.8 호환**: 3.9 이후에 추가된 문법이나 함수(예: `list[str]` 타입 힌트, `str.removeprefix`, `match`)는 쓰지 마세요. [uv](https://docs.astral.sh/uv/)가 있다면 다음처럼 3.8로 실행할 수 있습니다: `uv run --no-project --python 3.8 python skills/line-dev/scripts/line_api.py -h`.
 - **웹훅 관련 기능을 바꿨다면**: 로컬 웹훅에 대해 `webhook_tools.py selftest <url>`을 실행하세요.
 - **`line_api.py`의 쓰기 명령을 바꿨다면**: `--yes` 없이는 요청만 출력하고 실제로 보내지 않는지 확인하세요. 실제 채널로 테스트할 때는 본인의 테스트 계정을 쓰세요.
-- **`SKILL.md`나 함정 문서를 바꿔 AI의 동작이 달라질 수 있다면**: [`evals/evals.json`](/evals/evals.json)에서 관련 시나리오를 골라 변경 전후로 한 번씩 실행하고, 각 시나리오의 `expectations`에 따라 채점해 통과 수를 PR에 적어 주세요. 방법은 자유이며, AI 도구에 시나리오를 붙여 넣고 사람이 직접 대조해 채점해도 됩니다. 큰 주제를 새로 추가할 때는 테스트 시나리오도 함께 추가해 주시면 좋습니다.
+- **`SKILL.md`나 함정 문서를 바꿔 AI의 동작이 달라질 수 있다면**: [`evals/`](/evals)에서 관련 시나리오를 골라 변경 전후로 한 번씩 실행하고, 각 시나리오의 `expectations` / `graders/`에 따라 채점해 통과 수를 PR에 적어 주세요. 방법은 자유이며, AI 도구에 시나리오를 붙여 넣고 사람이 직접 대조해 채점해도 됩니다. 큰 주제를 새로 추가할 때는 테스트 시나리오도 함께 추가해 주시면 좋습니다.
 
 ## 문서와 번역
 

@@ -25,6 +25,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -182,28 +183,64 @@ def cite(lang, product, title, anchors):
 
 # --------------------------------------------------------------------------- git clone for search
 
+def mirror_git(d, *args):
+    """Name the .git folder explicitly: if it is damaged, git would otherwise act on a repository above it."""
+    return subprocess.run(["git", "--git-dir", str(d / ".git"), "--work-tree", str(d), *args],
+                          cwd=str(d), check=True, timeout=180, capture_output=True).stdout
+
+
+def intact(d, lang):
+    """Temp cleaners delete old files but keep the folders, and searching that finds nothing without an error."""
+    try:
+        names = [n for n in mirror_git(d, "ls-files", "-z", "--", f"docs/{lang}").decode("utf-8").split("\0") if n]
+    except (subprocess.SubprocessError, OSError):
+        return False
+    return bool(names) and all((d / n).is_file() for n in names)
+
+
+def remove_tree(d):
+    for f in d.rglob("*"):
+        if f.is_file() and not f.is_symlink():
+            os.chmod(f, stat.S_IREAD | stat.S_IWRITE)
+    shutil.rmtree(d)
+
+
+def clone_into(d):
+    new = Path(tempfile.mkdtemp(prefix="repo-", dir=str(d.parent)))
+    try:
+        subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--sparse",
+                        REPO, str(new)], check=True, timeout=180, capture_output=True)
+        mirror_git(new, "sparse-checkout", "set", "docs/en", "docs/ja")
+        (new / ".line-docs-stamp").touch()
+        if d.exists():
+            remove_tree(d)
+        new.rename(d)
+    finally:
+        if new.exists():
+            remove_tree(new)
+
+
 def ensure_clone(lang, refresh=False):
     if not shutil.which("git"):
         return None
     d = cache_dir() / "repo"
     stamp = d / ".line-docs-stamp"
     try:
-        if not (d / ".git").exists():
-            if d.exists():
-                shutil.rmtree(d)
-            subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--sparse",
-                            REPO, str(d)], check=True, timeout=180, capture_output=True)
-            subprocess.run(["git", "-C", str(d), "sparse-checkout", "set", "docs/en", "docs/ja"],
-                           check=True, timeout=180, capture_output=True)
-            stamp.touch()
-        elif refresh or not fresh(stamp, False):
-            subprocess.run(["git", "-C", str(d), "pull", "--quiet", "--depth", "1", "--ff-only"],
-                           check=False, timeout=180, capture_output=True)
-            stamp.touch()
+        if not stamp.exists() or not intact(d, lang):
+            clone_into(d)
+        elif not fresh(stamp, refresh):
+            try:
+                mirror_git(d, "fetch", "--quiet", "--depth", "1", "origin", "HEAD")
+                mirror_git(d, "reset", "--quiet", "--hard", "FETCH_HEAD")
+                stamp.touch()
+            except (subprocess.SubprocessError, OSError):
+                age = (time.time() - stamp.stat().st_mtime) / 86400
+                print(f"(git mirror not updated; using a copy from {age:.0f} day(s) ago - say it may be outdated)",
+                      file=sys.stderr)
     except (subprocess.SubprocessError, OSError) as e:
         print(f"(git mirror unavailable: {e})", file=sys.stderr)
         return None
-    return d if inside(d, "docs", lang).exists() else None
+    return d if intact(d, lang) else None
 
 
 def rel_of(path, clone):
@@ -241,7 +278,7 @@ def cmd_search(a):
                     print(f"\n(stopped at --max {a.max})")
                     return 0
         if not hits:
-            print("No hits. Try a broader pattern or English terms used in the docs.")
+            print(f"No hits in {len(files)} pages. Try a broader pattern or English terms used in the docs.")
         return 0
     print(f"(no git mirror: searching only the {a.product} API reference)", file=sys.stderr)
     return cmd_ref(argparse.Namespace(**{**vars(a), "grep": a.pattern, "context": 0}))

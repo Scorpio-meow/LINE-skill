@@ -71,7 +71,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Python 3.8 相容**：不要用 3.9 之後才有的語法或函式（例如 `list[str]` 型別標註、`str.removeprefix`、`match`）。有 [uv](https://docs.astral.sh/uv/) 的話可以這樣用 3.8 跑：`uv run --no-project --python 3.8 python skills/line-dev/scripts/line_api.py -h`。
 - **改了 webhook 相關功能**：對本機的 webhook 跑 `webhook_tools.py selftest <url>`。
 - **改了 `line_api.py` 的寫入類指令**：確認沒加 `--yes` 時只印出請求，不會真的送出。要對真的 channel 測試，請用自己的測試帳號。
-- **改了 `SKILL.md` 或 gotchas、可能影響 AI 的行為**：用 [`evals/evals.json`](/evals/evals.json) 裡相關的題目，在改動前後各跑一次，對照每題的 `expectations` 評分，把通過數寫在 PR 裡。方法不限，在 AI 工具裡貼題目、人工對照評分也可以。新增一大塊主題時，歡迎一併新增評測題目。
+- **改了 `SKILL.md` 或 gotchas、可能影響 AI 的行為**：用 [`evals/`](/evals) 裡相關的題目，在改動前後各跑一次，對照每題的 `expectations` / `graders/` 評分，把通過數寫在 PR 裡。方法不限，在 AI 工具裡貼題目、人工對照評分也可以。新增一大塊主題時，歡迎一併新增評測題目。
 
 ## 文件與翻譯
 

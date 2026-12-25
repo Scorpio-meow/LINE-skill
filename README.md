@@ -2,10 +2,10 @@
 
 **繁體中文** | [English](README_en.md) | [日本語](README_ja.md) | [ไทย](README_th.md) | [Bahasa Indonesia](README_id.md) | [한국어](README_ko.md)
 
-給 AI 程式助理用的 Agent Skill：**`line-dev`**。讓 Claude、Codex、GitHub Copilot、Cursor、Gemini CLI 等工具在開發、除錯、操作 LINE 平台時更可靠——Messaging API webhook、reply／push 與訊息額度、Flex Message、圖文選單（Rich Menu）、群組機器人、LIFF、LINE Login。採用 [Agent Skills](https://agentskills.io) 開放格式（一個資料夾加一份 `SKILL.md`），支援這個格式的工具都能用。
+給 AI 程式助理用的 Agent Skill：**`line-dev`**。讓 Claude、Codex、GitHub Copilot、Cursor、Gemini CLI 等工具在開發、除錯、操作 LINE 平台時更可靠——Messaging API webhook、reply／push 與訊息額度、Flex Message、圖文選單（Rich Menu）、群組機器人、LIFF、LINE MINI App、LINE Login、分眾發送與成效統計。採用 [Agent Skills](https://agentskills.io) 開放格式（一個資料夾加一份 `SKILL.md`），支援這個格式的工具都能用。
 
 - **規格一律即時查官方文件**：skill 不附文件副本，只附「主題 → 官方網址」索引和一支查詢腳本。要用到數字、限制、計價時，AI 會當場去官方 GitHub 原始 markdown（developers.line.biz 的同步來源）查證並附上 developers.line.biz 出處。
-- **實戰踩坑清單**：簽章驗證要用 raw body、webhook 要在約 2 秒內回應、reply token 一次性且很快失效、push 到群組按「人數」計、一般帳號列不出群組成員、textV2 mention 的寫法與跳脫、Flex 大小與 URI 限制、圖文選單圖片限制與優先順序、LIFF ID token 過期與後端驗證、provider 不同造成 userId 不一致……每條都是「症狀 → 原因 → 解法 → 官方頁面」。
+- **實戰踩坑清單**：簽章驗證要用 raw body、webhook 要在約 2 秒內回應、reply token 一次性且很快失效、push 到群組按「人數」計、一般帳號列不出群組成員、textV2 mention 的寫法與跳脫、Flex 大小與 URI 限制、圖文選單圖片限制與優先順序、LIFF ID token 過期與後端驗證、provider 不同造成 userId 不一致、舊版 LIFF SDK 被封鎖、MINI App 服務訊息的 token 每次都會換新、分眾發送回 202 卻沒人收到……每條都是「症狀 → 原因 → 解法 → 官方頁面」。
 - **直接操作 LINE API**：附只用 Python 標準函式庫的腳本。寫入類操作預設只做 dry-run，確認後加 `--yes` 才真的執行；token／secret 只從環境變數或 `.env` 讀取，不會印出。
 
 > 本專案不是 LY Corporation 的官方專案。LINE 是 LY Corporation 的商標。
@@ -51,6 +51,8 @@ python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "測試"     
 python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "測試" --yes  # 真的送出
 python3 skills/line-dev/scripts/line_api.py richmenu-validate menu.json --image menu.png
 python3 skills/line-dev/scripts/line_api.py richmenu-deploy menu.json menu.png --default        # dry-run
+python3 skills/line-dev/scripts/line_api.py followers                # 好友數、觸及數、封鎖數
+python3 skills/line-dev/scripts/line_api.py narrowcast-status REQUEST_ID  # 分眾發送的進度與失敗原因
 python3 skills/line-dev/scripts/line_api.py webhook-test
 
 # Webhook 除錯：secret 放環境變數
@@ -75,6 +77,8 @@ skills/line-dev/
 │       ├── groups-and-mentions.md
 │       ├── rich-menus.md
 │       ├── liff-and-login.md
+│       ├── mini-app.md
+│       ├── audiences-and-insights.md
 │       └── security-and-architecture.md
 └── scripts/
     ├── line_docs.py              # 即時查官方文件：全文搜尋、抓 API reference 段落、抓指南頁（附可引用網址）
@@ -86,7 +90,7 @@ evals/                            # 開發這個 skill 用的測試情境
 
 ## 安全設計
 
-- push／multicast／broadcast、設定 webhook、圖文選單上線／設預設／刪除、讓 bot 離開群組等寫入動作，沒有 `--yes` 就只做 dry-run：先驗證，再印出完整請求，以及收件對象類型、群組人數（push 到群組會按人數計）、本月剩餘額度。
+- push／multicast／broadcast、設定 webhook、圖文選單上線／設預設／清除預設／刪除、讓 bot 離開群組等寫入動作，沒有 `--yes` 就只做 dry-run：先驗證，再印出完整請求，以及收件對象類型、群組人數（push 到群組會按人數計）、本月剩餘額度。
 - 送訊息會自動帶 `X-Line-Retry-Key`，逾時重試不會重複送出。
 - `line_api.py` 只連 `api.line.me`、`api-data.line.me`，`line_docs.py` 只連 GitHub 抓文件，`webhook_tools.py` 只打你指定的網址（送簽章，不送 secret）；token／secret 不會出現在輸出裡。
 - skill 會在你的電腦（或 AI 工具的執行環境）裡執行腳本；安裝前可以先看過 `SKILL.md` 和 `scripts/`。
@@ -97,18 +101,28 @@ evals/                            # 開發這個 skill 用的測試情境
 
 ## 測試結果
 
-`evals/evals.json` 是開發這個 skill 用的 5 個測試情境：webhook 401 除錯、群組 bot 規格查詢、圖文選單上線、LIFF 身分驗證、群組 bot code review，共 49 條評分標準。`evals/files/richmenu/` 是故意埋了錯誤的圖文選單素材；`fake-env.txt` 是隨機產生的假 token，跑第 3 題時複製到工作資料夾並改名成 `.env`（題目說 token 在 `.env` 裡）。
+測試情境共 9 個：
 
-最近一次比較用 Claude Opus 5.5，每個情境有／沒有 skill 各跑一次，盲評：
+- `evals/evals.json` 的 5 個，共 49 條評分標準：webhook 401 除錯、群組 bot 規格查詢、圖文選單上線、LIFF 身分驗證、群組 bot code review。`evals/files/richmenu/` 是故意埋了錯誤的圖文選單素材；`fake-env.txt` 是隨機產生的假 token，跑第 3 題時複製到工作資料夾並改名成 `.env`（題目說 token 在 `.env` 裡）。
+- `evals/` 底下的 4 個資料夾，1.2 版新增，共 45 條：LIFF SDK 舊版被封鎖、MINI App 服務訊息、分眾發送沒人收到、撤除分頁圖文選單。
 
-| 測試 | 有 skill | 沒 skill |
+**有 skill 和沒 skill 比較**（2026-12，1.2 版）：9 題用 Claude Sonnet 5.6 執行，由 Claude Opus 5.6 盲評。沒 skill 的那組可以自己上網查官方文件。
+
+| 情境 | 有 skill | 沒 skill |
 |---|---|---|
-| 5 個情境、49 條評分標準 | 47/49 | 44/49 |
-| 針對沒過的兩條修改 skill 後重跑第 1、5 題（五題合計） | 49/49 | — |
-| 觸發測試（10 句該用、10 句相近但不該用，每句 3 次） | 全部判斷正確 | — |
+| webhook 401 除錯 | 8/8 | 6/8 |
+| 群組 bot 規格查詢 | 11/11 | 10/11 |
+| 圖文選單上線 | 10/10 | 9/10 |
+| LIFF 身分驗證 | 10/10 | 8/10 |
+| LIFF SDK 舊版被封鎖 | 10/10 | 9/10 |
+| 撤除分頁圖文選單 | 15/15 | 14/15 |
+| 分眾發送沒人收到 | 10/10 | 9/10 |
+| 群組 bot code review、MINI App 服務訊息 | 20/20 | 20/20 |
+| 合計 | 94/94 | 85/94 |
 
-- 有 skill 平均快 16%。
-- 差距最大的是 LIFF（LIFF SDK 已棄用版本的資安提醒、只在 token 過期時重新登入）與圖文選單上線（token 不放上命令列、上線前先確認）。
+- 兩組花的時間差不多，有 skill 的 token 用量多 13%。
+
+**觸發測試**（2026-12）：10 句該用這個 skill、10 句相近但不該用，每句用 Claude Opus 5.6 跑 3 次，1.2 版的 60 次全部判斷正確。題目在 `evals/trigger-queries.json`。測試時除了 Claude Code 內建的 skill，只載入這一個；裝了很多其他 skill 時，結果可能不同。
 
 ## 參與貢獻
 

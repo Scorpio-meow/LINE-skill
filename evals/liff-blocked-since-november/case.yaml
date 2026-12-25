@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: liff-blocked-since-november
+expected_outcome: |
+  說明 LINE 因 XSS 漏洞封鎖了 LIFF SDK v2.20.0 到 v2.31.0：固定版本 CDN 回 403、liff.login() 失敗；
+  兩個專案都升到 v2.31.1 以上並重新部署；並指出 GA 會把帶 access token 的網址送出去。

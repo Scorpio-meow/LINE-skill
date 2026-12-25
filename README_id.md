@@ -2,10 +2,10 @@
 
 [繁體中文](README.md) | [English](README_en.md) | [日本語](README_ja.md) | [ไทย](README_th.md) | **Bahasa Indonesia** | [한국어](README_ko.md)
 
-Agent Skill untuk asisten coding AI: **`line-dev`**. Skill ini membuat Claude, Codex, GitHub Copilot, Cursor, Gemini CLI, dan alat sejenis lebih andal saat membangun, men-debug, dan mengoperasikan platform LINE — webhook Messaging API, pesan reply/push dan kuota pesan, Flex Message, rich menu, bot obrolan grup, LIFF, dan LINE Login. Skill ini memakai format terbuka [Agent Skills](https://agentskills.io) (satu folder beserta satu file `SKILL.md`), jadi bisa dipakai di alat apa pun yang mendukung format ini.
+Agent Skill untuk asisten coding AI: **`line-dev`**. Skill ini membuat Claude, Codex, GitHub Copilot, Cursor, Gemini CLI, dan alat sejenis lebih andal saat membangun, men-debug, dan mengoperasikan platform LINE — webhook Messaging API, pesan reply/push dan kuota pesan, Flex Message, rich menu, bot obrolan grup, LIFF, LINE MINI App, LINE Login, penargetan audiens, dan statistik pesan. Skill ini memakai format terbuka [Agent Skills](https://agentskills.io) (satu folder beserta satu file `SKILL.md`), jadi bisa dipakai di alat apa pun yang mendukung format ini.
 
 - **Spesifikasi selalu dicek langsung ke dokumentasi resmi**: skill ini tidak menyertakan salinan dokumentasi, hanya indeks "topik → URL resmi" dan skrip pencarian. Setiap kali angka, batasan, atau harga diperlukan, AI langsung mencarinya di markdown mentah resmi di GitHub (sumber yang disinkronkan ke developers.line.biz) dan mencantumkan halaman developers.line.biz sebagai rujukan.
-- **Daftar jebakan dari pengalaman nyata**: verifikasi tanda tangan harus memakai raw body, webhook harus dibalas dalam sekitar 2 detik, reply token hanya sekali pakai dan cepat kedaluwarsa, push ke grup dihitung per anggota, akun yang belum terverifikasi tidak bisa mengambil daftar anggota grup, cara menulis dan meng-escape mention textV2, batas ukuran dan URI Flex, batas gambar dan urutan prioritas rich menu, kedaluwarsa ID token LIFF dan verifikasi di sisi server, userId yang berbeda antar-provider… Setiap poin ditulis dalam format "gejala → penyebab → solusi → halaman resmi".
+- **Daftar jebakan dari pengalaman nyata**: verifikasi tanda tangan harus memakai raw body, webhook harus dibalas dalam sekitar 2 detik, reply token hanya sekali pakai dan cepat kedaluwarsa, push ke grup dihitung per anggota, akun yang belum terverifikasi tidak bisa mengambil daftar anggota grup, cara menulis dan meng-escape mention textV2, batas ukuran dan URI Flex, batas gambar dan urutan prioritas rich menu, kedaluwarsa ID token LIFF dan verifikasi di sisi server, userId yang berbeda antar-provider, versi lama LIFF SDK yang kini diblokir, token service message MINI App yang berubah setiap kali mengirim, narrowcast yang membalas 202 tetapi tidak sampai ke siapa pun… Setiap poin ditulis dalam format "gejala → penyebab → solusi → halaman resmi".
 - **Operasikan LINE API secara langsung**: tersedia skrip yang hanya memakai pustaka standar Python. Operasi tulis secara default hanya dry-run dan baru benar-benar dijalankan setelah Anda mengonfirmasi dengan menambahkan `--yes`; token/secret hanya dibaca dari variabel lingkungan atau `.env` dan tidak pernah dicetak.
 
 > Proyek ini bukan proyek resmi LY Corporation. LINE adalah merek dagang LY Corporation.
@@ -51,6 +51,8 @@ python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "tes"        
 python3 skills/line-dev/scripts/line_api.py push --to Uxxxx --text "tes" --yes  # benar-benar mengirim
 python3 skills/line-dev/scripts/line_api.py richmenu-validate menu.json --image menu.png
 python3 skills/line-dev/scripts/line_api.py richmenu-deploy menu.json menu.png --default        # dry-run
+python3 skills/line-dev/scripts/line_api.py followers                # jumlah teman, jangkauan, dan blokir
+python3 skills/line-dev/scripts/line_api.py narrowcast-status REQUEST_ID  # progres narrowcast atau penyebab gagalnya
 python3 skills/line-dev/scripts/line_api.py webhook-test
 
 # Debug webhook: simpan secret di variabel lingkungan
@@ -75,6 +77,8 @@ skills/line-dev/
 │       ├── groups-and-mentions.md
 │       ├── rich-menus.md
 │       ├── liff-and-login.md
+│       ├── mini-app.md
+│       ├── audiences-and-insights.md
 │       └── security-and-architecture.md
 └── scripts/
     ├── line_docs.py              # Cari dokumentasi resmi secara langsung: pencarian teks penuh, bagian API reference, halaman panduan (dengan URL yang bisa dikutip)
@@ -86,7 +90,7 @@ evals/                            # Skenario uji yang dipakai untuk mengembangka
 
 ## Keamanan
 
-- Operasi tulis — push/multicast/broadcast, mengatur webhook, menerbitkan/menjadikan default/menghapus rich menu, mengeluarkan bot dari grup — hanya dry-run tanpa `--yes`: memvalidasi dulu, lalu mencetak permintaan lengkap beserta jenis penerima, jumlah anggota grup (push ke grup dihitung per anggota), dan sisa kuota bulan ini.
+- Operasi tulis — push/multicast/broadcast, mengatur webhook, menerbitkan/menjadikan default/membatalkan default/menghapus rich menu, mengeluarkan bot dari grup — hanya dry-run tanpa `--yes`: memvalidasi dulu, lalu mencetak permintaan lengkap beserta jenis penerima, jumlah anggota grup (push ke grup dihitung per anggota), dan sisa kuota bulan ini.
 - Pengiriman pesan otomatis menyertakan `X-Line-Retry-Key`, jadi percobaan ulang setelah timeout tidak mengirim pesan ganda.
 - `line_api.py` hanya terhubung ke `api.line.me` dan `api-data.line.me`, `line_docs.py` hanya terhubung ke GitHub untuk mengambil dokumentasi, dan `webhook_tools.py` hanya memanggil URL yang Anda tentukan (mengirim tanda tangan, bukan secret); token/secret tidak pernah muncul di output.
 - Skill menjalankan skrip di komputer Anda (atau di lingkungan eksekusi alat AI); Anda bisa membaca `SKILL.md` dan `scripts/` sebelum memasang.
@@ -97,18 +101,28 @@ Sumber dokumentasi resmi yang dirujuk skill ini: [LINE Developers](https://devel
 
 ## Hasil pengujian
 
-`evals/evals.json` berisi 5 skenario uji yang dipakai untuk mengembangkan skill ini — debug webhook 401, mencari spesifikasi bot grup, menerbitkan rich menu, autentikasi pengguna LIFF, dan code review bot grup — dengan total 49 kriteria penilaian. `evals/files/richmenu/` berisi materi rich menu yang sengaja diberi kesalahan; `fake-env.txt` adalah token palsu yang dibuat secara acak: saat menjalankan skenario 3, salin ke folder kerja dan ganti namanya menjadi `.env` (soal menyebut token ada di `.env`).
+Ada 9 skenario uji:
 
-Perbandingan terbaru memakai Claude Opus 5.5, setiap skenario dijalankan sekali dengan dan tanpa skill, dinilai secara blind:
+- 5 di `evals/evals.json`, dengan 49 kriteria penilaian: debug webhook 401, mencari spesifikasi bot grup, menerbitkan rich menu, autentikasi pengguna LIFF, dan code review bot grup. `evals/files/richmenu/` berisi materi rich menu yang sengaja diberi kesalahan; `fake-env.txt` adalah token palsu yang dibuat secara acak: saat menjalankan skenario 3, salin ke folder kerja dan ganti namanya menjadi `.env` (soal menyebut token ada di `.env`).
+- 4 folder di dalam `evals/`, ditambahkan di versi 1.2, dengan 45 kriteria: versi lama LIFF SDK yang diblokir, pesan layanan MINI App, narrowcast yang tidak diterima siapa pun, dan menurunkan rich menu bertab.
 
-| Pengujian | Dengan skill | Tanpa skill |
+**Dengan dan tanpa skill** (2026-12, versi 1.2): 9 skenario dengan Claude Sonnet 5.6, dinilai secara blind oleh Claude Opus 5.6. Pengujian tanpa skill tetap boleh mencari di web dan membaca dokumentasi resmi sendiri.
+
+| Skenario | Dengan skill | Tanpa skill |
 |---|---|---|
-| 5 skenario, 49 kriteria penilaian | 47/49 | 44/49 |
-| Setelah skill direvisi untuk dua kriteria yang gagal, skenario 1 dan 5 dijalankan ulang (total kelima skenario) | 49/49 | — |
-| Uji pemicu (10 kalimat yang seharusnya memicu skill dan 10 kalimat mirip yang tidak seharusnya, masing-masing 3 kali) | Semuanya dinilai benar | — |
+| Debug webhook 401 | 8/8 | 6/8 |
+| Mencari spesifikasi bot grup | 11/11 | 10/11 |
+| Menerbitkan rich menu | 10/10 | 9/10 |
+| Autentikasi pengguna LIFF | 10/10 | 8/10 |
+| Versi lama LIFF SDK yang diblokir | 10/10 | 9/10 |
+| Menurunkan rich menu bertab | 15/15 | 14/15 |
+| Narrowcast yang tidak diterima siapa pun | 10/10 | 9/10 |
+| Code review bot grup, pesan layanan MINI App | 20/20 | 20/20 |
+| Total | 94/94 | 85/94 |
 
-- Dengan skill rata-rata 16% lebih cepat.
-- Selisih terbesar ada pada LIFF (peringatan keamanan tentang versi LIFF SDK yang sudah deprecated, dan login ulang hanya saat token kedaluwarsa) dan penerbitan rich menu (tidak menaruh token di baris perintah, konfirmasi sebelum diterbitkan).
+- Waktunya hampir sama; dengan skill, token yang dipakai 13% lebih banyak.
+
+**Uji pemicu** (2026-12): 10 kalimat yang seharusnya memicu skill ini dan 10 kalimat mirip yang tidak seharusnya, masing-masing dijalankan 3 kali dengan Claude Opus 5.6. Versi 1.2 dinilai benar di semua 60 pengujian. Kalimatnya ada di `evals/trigger-queries.json`. Selain skill bawaan Claude Code, hanya skill ini yang dimuat, jadi hasilnya bisa berbeda jika banyak skill lain terpasang.
 
 ## Berkontribusi
 

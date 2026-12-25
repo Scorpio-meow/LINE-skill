@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mini-app-service-messages-taiwan
+expected_outcome: |
+  找出提醒失敗的原因是服務通知 token 每次發送後都會換新，並改成儲存回應裡的新 token；
+  指出未驗證的 MINI App 上線後不能發服務訊息、台灣要在 certified provider 底下才能送審、
+  provider 應該是餐廳而不是接案公司、服務訊息禁止放優惠，以及正式環境要用自己的 channel access token。
