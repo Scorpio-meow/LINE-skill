@@ -13,7 +13,7 @@
   .ur .l { font-size: 30px; font-weight: 750; font-stretch: 82%; }
   .ur .l small { display: block; margin-top: 4px; font: 400 16px var(--mono); color: var(--soft); }
   .ur .cells { display: flex; gap: 3px; }
-  .ur .cells i { width: 9px; height: 44px; background: var(--ink); display: block; }
+  .ur .cells i { width: 8px; height: 44px; background: var(--ink); display: block; }
   .ur .cells i.miss { background: transparent; box-shadow: inset 0 0 0 2px var(--signal); }
   .ur.wo .cells i { background: #a7a191; }
   .ur.wo .cells i.miss { background: transparent; }
@@ -36,18 +36,18 @@
 
   <div class="top">
     <div class="kicker">Test report</div>
-    <h1 class="h1">Tested on nine real tasks.</h1>
+    <h1 class="h1">Tested on ten real tasks.</h1>
     <p class="lede">From a webhook 401 on Supabase to a narrowcast nobody received. Same model in both rows (Claude Sonnet 5.6), graded blind. Without the skill, it could still read LINE’s docs online.</p>
   </div>
 
   <div class="units">
-    <div class="ur w"><span class="l">With the skill<small>checks passed</small></span><span class="cells" data-pass="94" data-total="94"></span><span class="v">94<small>/94</small></span></div>
-    <div class="ur wo"><span class="l">Without<small>gaps: webhooks, LIFF login</small></span><span class="cells" data-pass="85" data-total="94"></span><span class="v">85<small>/94</small></span></div>
+    <div class="ur w"><span class="l">With the skill<small>checks passed</small></span><span class="cells" data-pass="109" data-total="109"></span><span class="v">109<small>/109</small></span></div>
+    <div class="ur wo"><span class="l">Without<small>gaps: webhooks, LIFF login</small></span><span class="cells" data-pass="100" data-total="109"></span><span class="v">100<small>/109</small></span></div>
   </div>
 
   <div class="stats">
-    <div class="st"><b>94</b><span>Checks across nine tasks, written out in the repo’s evals folder</span></div>
-    <div class="st"><b>7<small>/9</small></b><span>Tasks where the model missed at least one check without the skill</span></div>
+    <div class="st"><b>109</b><span>Checks across ten tasks, written out in the repo’s evals folder</span></div>
+    <div class="st"><b>7<small>/10</small></b><span>Tasks where the model missed at least one check without the skill</span></div>
     <div class="st"><b>60<small>/60</small></b><span>Trigger test: 10 prompts that should load it, 10 that shouldn’t, 3 runs each</span></div>
   </div>
 
