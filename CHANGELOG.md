@@ -4,14 +4,31 @@
 
 ## [Unreleased]
 
+## [1.3] - 2026-12-26
+
+### Added
+
+- 新的一節「聊天內容」（`security-and-architecture.md` 第 3 節）：
+  - 想讓 AI 讀自己的 LINE：官方帳號只看得到有加入它的聊天室；列出可行的替代做法，以及非官方程式的帳號風險。
+  - 密碼、金鑰、身分證字號等機密，要在長期保存和交給模型之前遮蔽；列出容易漏掉的寫法、只換掉機密值、避免正規表示式被超長訊息卡住。
+  - 交給模型的對話紀錄要標出每則訊息的開頭，避免有人用換行假冒別人發言；附範例程式。
+  - bot 已經留著所有對話時，要給出建議天數、排程刪除和涵蓋範圍；期限要涵蓋每一份副本；收回事件可能比原訊息先到；SQLite 刪除後，檔案裡仍可能留有原文。
+- `webhooks-and-hosting.md`：去重表的 `payload` 會存下使用者輸入的所有內容，要遮蔽並設定期限。
+- 新的評測案例 `chat-log-summary-bot`（15 條評分標準）：保存並摘要群組對話的 bot。
+
 ### Changed
 
 - 精簡 README、安裝指南、貢獻指南和無障礙聲明（六語）：刪掉重複的說明，評測素材的用法移到貢獻指南。
+- README 的測試結果改成 1.3 版。
 
 ### Fixed
 
 - 無障礙聲明和問題回報表單：「各工具的 skill 資料夾」表格已搬到安裝指南，不在 README。
 - Bug 回報表單的安裝方式補上 Agensi。
+- 安裝指南：用 `-g` 安裝的 skill，移除指令也要加 `-g`（原本的指令刪不掉）。
+- 安裝指南依各工具的官方文件更新：Claude 和 ChatGPT 的上傳步驟、Cursor 改名 Grok Build、Devin 在 Windows 的資料夾、Antigravity 和 Devin 的手動叫用、哪些工具會讀 `~/.agents/skills/`。README 補上 `npx` 需要的 Node.js 版本。
+- webhook 約 2 秒內要回應的限制補進 `SKILL.md` 和 `messaging.md`，查規格時也會一併說明（原本只寫在 `webhooks-and-hosting.md`）。
+- `webhooks-and-hosting.md`：沒設定 channel secret 時，範例程式改成回 500，和同一份的說明一致（原本會回 403）。
 
 ## [1.2] - 2026-12-25
 

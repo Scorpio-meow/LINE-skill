@@ -70,7 +70,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Webhook 関連の機能を変更した場合**：ローカルの Webhook に対して `webhook_tools.py selftest <url>` を実行してください。
 - **`line_api.py` の書き込み系コマンドを変更した場合**：`--yes` なしではリクエストを表示するだけであることを確認してください。実際に送信するときは、自分のテスト用チャネルを使ってください。
 - **`SKILL.md` や gotchas を変更した場合**：[`evals/`](/evals) の関連する問題を変更前と変更後に 1 回ずつ実行し、合格した基準の数を PR に書いてください。AI ツールに問題文を貼り付けて、手作業で採点しても構いません。大きなトピックを追加する場合は、新しい問題も歓迎します。
-  - `evals.json` には 5 問（採点基準は `expectations`）、残りの 4 問は 1 問ずつフォルダーがあります（採点基準は `graders/`）。
+  - `evals.json` には 5 問（採点基準は `expectations`）、残りの 5 問は 1 問ずつフォルダーがあります（採点基準は `graders/`）。
   - `files/richmenu/` は、わざとエラーを仕込んだリッチメニューの素材です。3 問目では、ランダムに生成した偽の token である `fake-env.txt` を作業フォルダーにコピーして、`.env` に名前を変えてください。
   - skill の説明（description）を変更した場合は、`trigger-queries.json` で、必要なときにだけ読み込まれることを確認してください。
 

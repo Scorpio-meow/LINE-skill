@@ -13,22 +13,23 @@ Folder pribadi berlaku untuk semua proyek di komputer ini; folder proyek berada 
 | Claude Code | `claude-code` | `~/.claude/skills/` | `.claude/skills/` | `/line-dev` |
 | OpenAI Codex (CLI, ekstensi IDE, aplikasi desktop ChatGPT) | `codex` | `~/.agents/skills/` | `.agents/skills/` | `/skills` atau `$line-dev` |
 | GitHub Copilot (VS Code, Copilot CLI, JetBrains) | `github-copilot` | `~/.copilot/skills/` | `.github/skills/` | `/line-dev` |
-| Cursor | `cursor` | `~/.cursor/skills/` | `.cursor/skills/` | Ketik `/` di chat Agent lalu pilih |
+| Grok Build (sebelumnya Cursor) | `cursor` | `~/.cursor/skills/` | `.cursor/skills/` | Ketik `/` di chat Agent lalu pilih |
 | Gemini CLI | `gemini-cli` | `~/.gemini/skills/` | `.gemini/skills/` | `/skills list` untuk mengecek apakah sudah termuat |
-| Google Antigravity | `antigravity` | `~/.gemini/config/skills/` | `.agents/skills/` | — |
-| Devin Desktop (sebelumnya Windsurf) | `devin` | `~/.config/devin/skills/` | `.devin/skills/` | `@line-dev` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills/` | `.agents/skills/` | `/line-dev` |
+| Devin Desktop (sebelumnya Windsurf) | `devin` | `~/.config/devin/skills/` | `.devin/skills/` | `/line-dev` |
 | OpenCode | `opencode` | `~/.config/opencode/skills/` | `.opencode/skills/` | — |
 | Cline | `cline` | `~/.cline/skills/` | `.cline/skills/` | `/line-dev` |
 | Kiro | `kiro-cli` | `~/.kiro/skills/` | `.kiro/skills/` | Ketik `/` lalu pilih |
 | JetBrains Junie | `junie` | `~/.junie/skills/` | `.junie/skills/` | `/line-dev` atau `$line-dev` |
 | Roo Code | `roo` | `~/.roo/skills/` | `.roo/skills/` | — |
 
-Di Windows, `~` adalah folder pengguna Anda (`%USERPROFILE%`). Alat memakai skill secara otomatis saat percakapan membutuhkannya; "Panggil manual" adalah cara memintanya secara eksplisit.
+Di Windows, `~` adalah folder pengguna Anda (`%USERPROFILE%`); pengecualiannya Devin, yang folder pribadinya `%APPDATA%\devin\skills\`. Alat memakai skill secara otomatis saat percakapan membutuhkannya; "Panggil manual" adalah cara memintanya secara eksplisit.
 
-- Codex, Copilot, Cursor, Gemini CLI, OpenCode, Devin Desktop, Junie, dan Roo Code juga membaca `~/.agents/skills/`, jadi satu salinan di sana cukup untuk semuanya. Claude Code hanya membaca `~/.claude/skills/`.
+- Antigravity (App dan CLI), Codex, Copilot, Gemini CLI, Grok Build, Kiro CLI (3.7.1 ke atas), OpenCode, Devin Desktop, Junie, dan Roo Code juga membaca `~/.agents/skills/`, jadi satu salinan di sana cukup untuk semuanya. Claude Code hanya membaca `~/.claude/skills/`.
 - `bunx skills` menaruh skill di `.agents/skills/` bersama (`~/.agents/skills/` dengan `-g`) dan membuat tautan untuk alat lain. Jika suatu alat tidak mendeteksinya, pasang secara manual ke folder di tabel.
 - Alat yang tidak ada di tabel (Amp, Goose, Kilo Code, Trae, Qwen Code, dll.) juga bisa dipasang dengan `bunx skills`; lihat [README skills](https://github.com/vercel-labs/skills) untuk nilai `-a`-nya.
-- Devin Desktop juga membaca `~/.codeium/windsurf/skills/` dan `.windsurf/skills/` dari era Windsurf; kelola skill dari **⋯** → **Skills** di kanan atas panel Cascade.
+- Devin Desktop juga membaca `.windsurf/skills/` dari era Windsurf; kelola skill dari **Customize** → **Skills** di sidebar agent.
+- UI terminal Grok Build membaca `~/.grok/skills/`, `~/.agents/skills/`, dan `.grok/skills/` di proyek, bukan `.cursor/skills/`.
 - Cline mengaktifkan skill baru secara default; aktifkan atau nonaktifkan di tab **Skills** di bagian bawah panelnya.
 
 ## Pemasangan manual
@@ -89,11 +90,11 @@ Jika alat tidak mendeteksinya, mulai ulang alat tersebut.
 
 ## Aplikasi Claude (web/desktop)
 
-1. Aktifkan eksekusi kode: untuk paket Pro dan Max, buka **Settings > Capabilities** lalu aktifkan "Code execution and file creation"; untuk paket Team dan Enterprise, pemilik organisasi mengaktifkan "Code execution and file creation" dan "Skills" di pengaturan organisasi.
+1. Aktifkan eksekusi kode: untuk paket Free, Pro, Max, dan Ultra, buka **Settings > Capabilities** lalu aktifkan "Code execution and file creation" ("Create and edit files" di tampilan baru); untuk paket Team dan Enterprise, pemilik organisasi membuka **Organization settings > Plugins & skills**, tab **Policy**, lalu memastikan eksekusi kode dan "Skills" sama-sama aktif.
 2. Clone atau unduh repo, lalu kompres folder `line-dev` saja menjadi `line-dev.zip`, dengan `line-dev/` di tingkat teratas ZIP. "Download ZIP" dari GitHub berisi seluruh repo dan tidak bisa langsung diunggah.
    - macOS/Linux: di folder `LINE-skill/skills`, jalankan `zip -r ../../line-dev.zip line-dev -x '*.DS_Store'`.
    - Windows: di File Explorer, klik kanan folder `skills\line-dev` → "Compress to ZIP file" (di Windows 10, "Send to → Compressed (zipped) folder").
-3. Buka **Customize > Skills**, klik **+** → **Create skill** → **Upload a skill**, lalu unggah ZIP; jika Skills ada di bawah **Settings > Capabilities**, klik **Upload skill**.
+3. Di sidebar, klik **Plugins** → **Add** → **Upload plugin**, lalu unggah ZIP; jika sidebar Anda masih menampilkan **Customize**, buka **Customize > Skills** dan klik **+** → **Create skill** → **Upload a skill**.
 
 - Skill yang diunggah hanya tersedia untuk akun Anda; pemilik organisasi bisa menyediakannya (provisioning) untuk seluruh organisasi.
 - Mencari dokumentasi resmi biasanya berjalan: jika `raw.githubusercontent.com` tidak bisa dijangkau, `line_docs.py` memakai `github.com`.
@@ -105,7 +106,7 @@ Jika alat tidak mendeteksinya, mulai ulang alat tersebut.
 Tersedia untuk pengguna yang memenuhi syarat di paket Business, Enterprise, Healthcare, dan Edu; pengaturan workspace menentukan boleh tidaknya mengunggah ([artikel bantuan resmi](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)).
 
 1. Siapkan `line-dev.zip` seperti dijelaskan di bagian sebelumnya.
-2. Di sidebar, buka **Plugins** → tab **Skills**, klik **Create** → **Upload from your computer**, lalu unggah ZIP.
+2. Di sidebar, buka **Plugins** → tab **Skills**, klik **Add** → **Upload from your computer**, lalu unggah ZIP.
 3. Di chat, ketik `@` lalu pilih `line-dev`, atau biarkan ChatGPT memutuskan sendiri.
 
 Skill ChatGPT dan Codex tidak tersinkron, jadi pasang di masing-masing. Untuk mengoperasikan LINE API, sebaiknya gunakan Codex atau alat serupa di komputer Anda sendiri.
@@ -120,7 +121,7 @@ Agensi tidak menyimpan skill di komputer Anda, dan [ketentuannya](https://agensi
 
 | Cara pemasangan | Memperbarui | Menghapus |
 |---|---|---|
-| `bunx skills` | `bunx skills update line-dev` | `bunx skills remove line-dev` |
+| `bunx skills` | `bunx skills update line-dev` | `bunx skills remove -g line-dev` (tanpa `-g` jika dipasang di proyek) |
 | `gh skill` | `gh skill update` | Hapus folder `line-dev` |
 | Codex (`$skill-installer`) | Hapus, lalu pasang lagi (installer berhenti jika folder sudah ada) | Hapus folder `~/.codex/skills/line-dev` |
 | Copilot CLI (`copilot skill add`) | Jalankan `git pull` di folder `LINE-skill`, plus `/skills reload` di sesi yang sedang berjalan | `copilot skill remove` dengan path folder `line-dev` (file tetap ada) |
@@ -132,4 +133,4 @@ Agensi tidak menyimpan skill di komputer Anda, dan [ketentuannya](https://agensi
 
 ## Dokumentasi resmi tiap alat
 
-Jika path atau antarmuka berubah, dokumentasi resmi yang berlaku: [Claude Code](https://code.claude.com/docs/en/skills) · [Aplikasi Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) · [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) · [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) · [Cursor](https://cursor.com/docs/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Google Antigravity](https://antigravity.google/docs/skills) · [Devin Desktop](https://docs.devin.ai/desktop/cascade/skills) · [OpenCode](https://opencode.ai/docs/skills) · [Cline](https://docs.cline.bot/customization/skills) · [Kiro](https://kiro.dev/docs/skills/) · [JetBrains Junie](https://junie.jetbrains.com/docs/agent-skills.html) · [Roo Code](https://roocodeinc.github.io/Roo-Code/features/skills/) · [skills](https://github.com/vercel-labs/skills) · [gh skill](https://cli.github.com/manual/gh_skill_install)
+Jika path atau antarmuka berubah, dokumentasi resmi yang berlaku: [Claude Code](https://code.claude.com/docs/en/skills) · [Aplikasi Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) · [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) · [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) · [Grok Build](https://docs.grok.com/build/agents-window/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Google Antigravity](https://antigravity.google/docs/skills) · [Devin Desktop](https://docs.devin.ai/desktop/devin-local/customizations) · [OpenCode](https://opencode.ai/docs/skills) · [Cline](https://docs.cline.bot/customization/skills) · [Kiro](https://kiro.dev/docs/skills/) · [JetBrains Junie](https://junie.jetbrains.com/docs/agent-skills.html) · [Roo Code](https://roocodeinc.github.io/Roo-Code/features/skills/) · [skills](https://github.com/vercel-labs/skills) · [gh skill](https://cli.github.com/manual/gh_skill_install)

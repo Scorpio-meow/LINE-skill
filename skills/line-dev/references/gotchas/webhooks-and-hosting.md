@@ -27,7 +27,8 @@ export async function verifyLineSignature(raw: string, sig: string | null, secre
   try { mac = Uint8Array.from(atob(sig), (c) => c.charCodeAt(0)); } catch { return false; }
   return crypto.subtle.verify("HMAC", key, mac, enc.encode(raw));      // constant-time
 }
-// handler: const raw = await req.text();
+// handler: if (!SECRET) return new Response("channel secret is not set", { status: 500 });
+//          const raw = await req.text();
 //          if (!(await verifyLineSignature(raw, req.headers.get("x-line-signature"), SECRET)))
 //            return new Response("invalid signature", { status: 403 });
 //          const body = JSON.parse(raw);
@@ -95,6 +96,9 @@ is lost on restart and not shared across instances.
 create table line_events (webhook_event_id text primary key, payload jsonb not null, received_at timestamptz default now());
 insert into line_events (webhook_event_id, payload) values ($1, $2) on conflict do nothing returning webhook_event_id; -- no row = duplicate
 ```
+`payload` holds whatever users typed, passwords included: redact it and give it an expiry
+(`security-and-architecture.md`, section 3).
+
 When the dedupe itself is what's broken or under review, fix it properly - keyed on `webhookEventId`, for
 every event type (a `message.id`-only fix leaves postbacks, joins and unsends unprotected). When you're
 fixing an unrelated bug, suggest dedupe rather than bolting new tables onto that fix.

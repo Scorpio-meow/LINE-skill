@@ -18,7 +18,7 @@ AI 코딩 어시스턴트용 Agent Skill: **`line-dev`**. Claude, Codex, GitHub 
 bunx skills add Scorpio-meow/LINE-skill --skill line-dev -g
 ```
 
-- [Bun](https://bun.sh)이 없다면: `bunx`를 `npx`로 바꾸세요.
+- [Bun](https://bun.sh)이 없다면: `bunx`를 `npx`로 바꾸세요(Node.js 22.20 이상 필요).
 - 현재 프로젝트에만 설치: `-g`를 빼세요.
 - 특정 도구에만 설치: `-a`를 추가하세요(예: `-a claude-code -a codex`). 도구별 값은 [설치 가이드](INSTALL_ko.md#도구별-skill-폴더)에 있습니다.
 
@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## 테스트 결과
 
-9개 시나리오를 Claude Sonnet 5.6으로 실행하고 Claude Opus 5.6이 블라인드 채점했습니다(2026-12, 1.2 버전). skill이 없는 쪽도 직접 웹에서 공식 문서를 조회할 수 있었습니다.
+10개 시나리오를 Claude Sonnet 5.6으로 실행하고 Claude Opus 5.6이 블라인드 채점했습니다(2026-12, 1.3 버전). skill이 없는 쪽도 직접 웹에서 공식 문서를 조회할 수 있었습니다.
 
 | 시나리오 | skill 있음 | skill 없음 |
 |---|---|---|
@@ -77,11 +77,12 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | LIFF 사용자 인증 | 10/10 | 8/10 |
 | 차단된 옛 LIFF SDK 버전 | 10/10 | 9/10 |
 | 탭이 있는 리치 메뉴 내리기 | 15/15 | 14/15 |
-| 아무도 받지 못한 내로캐스트 | 10/10 | 9/10 |
+| 아무도 받지 못한 내로캐스트 | 10/10 | 10/10 |
+| 그룹 대화를 저장하고 요약하는 봇 | 15/15 | 14/15 |
 | 그룹 봇 코드 리뷰, MINI App 서비스 메시지 | 20/20 | 20/20 |
-| 합계 | 94/94 | 85/94 |
+| 합계 | 109/109 | 100/109 |
 
-걸린 시간은 비슷했고, skill이 있는 쪽이 토큰을 13% 더 사용했습니다.
+걸린 시간은 비슷했고, skill이 있는 쪽이 토큰을 10% 더 사용했습니다.
 
 **트리거 테스트**: skill을 불러와야 하는 질문 10개와 비슷하지만 불러오면 안 되는 질문 10개를 모두 올바르게 판정했습니다(Claude Opus 5.6, 기본 skill 외에는 이 skill만 로드).
 

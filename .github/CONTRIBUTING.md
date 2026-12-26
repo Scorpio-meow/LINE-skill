@@ -70,7 +70,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **改了 webhook 相關功能**：對本機的 webhook 跑 `webhook_tools.py selftest <url>`。
 - **改了 `line_api.py` 的寫入類指令**：確認沒加 `--yes` 時只印出請求。要實際送出，請用自己的測試 channel。
 - **改了 `SKILL.md` 或 gotchas**：用 [`evals/`](/evals) 裡相關的題目，改動前後各跑一次，把通過的條數寫在 PR 裡。在 AI 工具裡貼題目、人工對照也可以。新增大主題時，歡迎一併新增題目。
-  - `evals.json` 有 5 題（評分標準在 `expectations`），另外 4 題各一個資料夾（評分標準在 `graders/`）。
+  - `evals.json` 有 5 題（評分標準在 `expectations`），另外 5 題各一個資料夾（評分標準在 `graders/`）。
   - `files/richmenu/` 是故意埋了錯誤的圖文選單素材。跑第 3 題時，把裡面隨機產生的假 token `fake-env.txt` 複製到工作資料夾，改名成 `.env`。
   - 改了 skill 的描述，用 `trigger-queries.json` 確認該啟用時才啟用。
 

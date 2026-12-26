@@ -18,7 +18,7 @@ Pasang dengan [`skills`](https://github.com/vercel-labs/skills), yang mendeteksi
 bunx skills add Scorpio-meow/LINE-skill --skill line-dev -g
 ```
 
-- Tidak punya [Bun](https://bun.sh): ganti `bunx` dengan `npx`.
+- Tidak punya [Bun](https://bun.sh): ganti `bunx` dengan `npx` (perlu Node.js 22.20 ke atas).
 - Hanya untuk proyek saat ini: hapus `-g`.
 - Hanya untuk alat tertentu: tambahkan `-a`, misalnya `-a claude-code -a codex`; nilainya ada di [panduan pemasangan](INSTALL_id.md#folder-skill-per-alat).
 
@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## Hasil pengujian
 
-9 skenario dijalankan dengan Claude Sonnet 5.6 dan dinilai secara blind oleh Claude Opus 5.6 (2026-12, versi 1.2). Pengujian tanpa skill tetap boleh mencari sendiri dokumentasi resmi secara online.
+10 skenario dijalankan dengan Claude Sonnet 5.6 dan dinilai secara blind oleh Claude Opus 5.6 (2026-12, versi 1.3). Pengujian tanpa skill tetap boleh mencari sendiri dokumentasi resmi secara online.
 
 | Skenario | Dengan skill | Tanpa skill |
 |---|---|---|
@@ -77,11 +77,12 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | Autentikasi pengguna LIFF | 10/10 | 8/10 |
 | Versi lama LIFF SDK yang diblokir | 10/10 | 9/10 |
 | Menurunkan rich menu bertab | 15/15 | 14/15 |
-| Narrowcast yang tidak diterima siapa pun | 10/10 | 9/10 |
+| Narrowcast yang tidak diterima siapa pun | 10/10 | 10/10 |
+| Bot yang menyimpan dan merangkum obrolan grup | 15/15 | 14/15 |
 | Code review bot grup, pesan layanan MINI App | 20/20 | 20/20 |
-| Total | 94/94 | 85/94 |
+| Total | 109/109 | 100/109 |
 
-Waktunya hampir sama; pengujian dengan skill memakai token 13% lebih banyak.
+Waktunya hampir sama; pengujian dengan skill memakai token 10% lebih banyak.
 
 **Uji pemicu**: 10 prompt yang seharusnya memuat skill ini dan 10 prompt mirip yang tidak seharusnya, semuanya dinilai benar (Claude Opus 5.6, tanpa skill lain selain bawaan).
 

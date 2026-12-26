@@ -18,7 +18,7 @@
 bunx skills add Scorpio-meow/LINE-skill --skill line-dev -g
 ```
 
-- 沒有 [Bun](https://bun.sh)：把 `bunx` 換成 `npx`。
+- 沒有 [Bun](https://bun.sh)：把 `bunx` 換成 `npx`（需要 Node.js 22.20 以上）。
 - 只裝到目前的專案：拿掉 `-g`。
 - 只裝給特定工具：加上 `-a`，例如 `-a claude-code -a codex`，各工具的值見[安裝指南](INSTALL.md#各工具的-skill-資料夾)。
 
@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## 測試結果
 
-9 個情境用 Claude Sonnet 5.6 執行，由 Claude Opus 5.6 盲評（2026-12，1.2 版）。沒 skill 的那組可以自己上網查官方文件。
+10 個情境用 Claude Sonnet 5.6 執行，由 Claude Opus 5.6 盲評（2026-12，1.3 版）。沒 skill 的那組可以自己上網查官方文件。
 
 | 情境 | 有 skill | 沒 skill |
 |---|---|---|
@@ -77,11 +77,12 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | LIFF 身分驗證 | 10/10 | 8/10 |
 | LIFF SDK 舊版被封鎖 | 10/10 | 9/10 |
 | 撤除分頁圖文選單 | 15/15 | 14/15 |
-| 分眾發送沒人收到 | 10/10 | 9/10 |
+| 分眾發送沒人收到 | 10/10 | 10/10 |
+| 保存並摘要群組對話的 bot | 15/15 | 14/15 |
 | 群組 bot code review、MINI App 服務訊息 | 20/20 | 20/20 |
-| 合計 | 94/94 | 85/94 |
+| 合計 | 109/109 | 100/109 |
 
-兩組花的時間差不多，有 skill 的 token 用量多 13%。
+兩組花的時間差不多，有 skill 的 token 用量多 10%。
 
 **觸發測試**：10 句該用、10 句相近但不該用的提問，全部判斷正確（Claude Opus 5.6，除了內建的 skill 只載入這一個）。
 

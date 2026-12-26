@@ -5,7 +5,7 @@ license: MIT
 compatibility: Scripts need Python 3.8+ (standard library only; git optional for full-text doc search). Doc lookups need web access to raw.githubusercontent.com, github.com (git) or developers.line.biz; API operations need access to api.line.me and a channel access token.
 metadata:
   author: Scorpio-meow
-  version: "1.2"
+  version: "1.3"
 ---
 
 # LINE platform development
@@ -25,7 +25,8 @@ Gotcha files (read only the ones that match the task):
 `mini-app.md` (three internal channels, verified vs unverified, review, service messages; read with
 `liff-and-login.md`) ·
 `audiences-and-insights.md` (who to target and how, narrowcast that reaches nobody, statistics, coupons, membership) ·
-`security-and-architecture.md` (tokens, provider ownership for client work, LLM-bot patterns, testing).
+`security-and-architecture.md` (tokens, provider ownership for client work, LLM-bot patterns, reading and storing
+chat content, testing).
 
 ## The one rule: verify LINE facts against the live docs
 
@@ -51,9 +52,12 @@ regional page; the docs' example table is Japan's), deprecations, recently added
 
 - **Provider > channels.** A Messaging API channel is the bot / Official Account; LIFF apps live on a LINE
   Login channel. User IDs are issued **per provider**, and channels can't be moved between providers.
+- **A bot is not the user's own account.** It sees only chats it has been added to, never the user's one-on-one chats
+  with other people. For "let the AI read my LINE", see `security-and-architecture.md` section 3.
 - **Webhook.** Verify `x-line-signature` (HMAC-SHA256 over the *raw* body bytes, key = the Messaging API
-  channel secret, base64) before parsing, return 2xx within LINE's short timeout, do slow work in the
-  background. Events can repeat or arrive out of order (`webhookEventId`). Verify sends `"events": []`.
+  channel secret, base64) before parsing, return 2xx within LINE's short timeout (about 2 s at the time of
+  writing), do slow work in the background. Events can repeat or arrive out of order (`webhookEventId`).
+  Verify sends `"events": []`.
 - **Reply vs push.** Reply is free but needs the event's single-use, short-lived reply token. Push and
   friends count against the monthly quota **per recipient** - a push to a group counts once per member.
 - **1:1 vs group.** Groups need "Allow bot to join group chats". The loading animation is 1:1-only; rich

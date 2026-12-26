@@ -70,7 +70,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **웹훅 관련 기능을 바꿨다면**: 로컬 웹훅에 대해 `webhook_tools.py selftest <url>`을 실행하세요.
 - **`line_api.py`의 쓰기 명령을 바꿨다면**: `--yes` 없이는 요청만 출력하는지 확인하세요. 실제로 보낼 때는 본인의 테스트 채널을 쓰세요.
 - **`SKILL.md`나 함정 문서를 바꿨다면**: [`evals/`](/evals)의 관련 질문을 변경 전후로 한 번씩 실행하고, 통과한 기준 수를 PR에 적어 주세요. AI 도구에 질문을 붙여 넣고 직접 채점해도 됩니다. 큰 주제를 추가한다면 새 질문도 환영합니다.
-  - `evals.json`에는 질문 5개가 있고(기준은 `expectations`), 나머지 4개는 각각 폴더가 있습니다(기준은 `graders/`).
+  - `evals.json`에는 질문 5개가 있고(기준은 `expectations`), 나머지 5개는 각각 폴더가 있습니다(기준은 `graders/`).
   - `files/richmenu/`는 일부러 오류를 넣은 리치 메뉴 소재입니다. 3번 질문을 실행할 때는 무작위로 생성한 가짜 token `fake-env.txt`를 작업 폴더에 복사하고 이름을 `.env`로 바꾸세요.
   - skill의 설명을 바꿨다면 `trigger-queries.json`으로 필요할 때만 불러오는지 확인하세요.
 

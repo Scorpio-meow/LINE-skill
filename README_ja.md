@@ -18,7 +18,7 @@ AI コーディングアシスタント向けの Agent Skill **`line-dev`** で�
 bunx skills add Scorpio-meow/LINE-skill --skill line-dev -g
 ```
 
-- [Bun](https://bun.sh) がない場合：`bunx` を `npx` に置き換えます。
+- [Bun](https://bun.sh) がない場合：`bunx` を `npx` に置き換えます（Node.js 22.20 以降が必要）。
 - 現在のプロジェクトにだけ入れる場合：`-g` を外します。
 - 特定のツールにだけ入れる場合：`-a` を付けます（例：`-a claude-code -a codex`）。各ツールの値は[インストールガイド](INSTALL_ja.md#ツール別の-skill-フォルダー)を参照してください。
 
@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## テスト結果
 
-9 つのシナリオを Claude Sonnet 5.6 で実行し、Claude Opus 5.6 がブラインド採点しました（2026-12、バージョン 1.2）。skill なしの側も、公式ドキュメントを自分でオンライン検索できます。
+10 のシナリオを Claude Sonnet 5.6 で実行し、Claude Opus 5.6 がブラインド採点しました（2026-12、バージョン 1.3）。skill なしの側も、公式ドキュメントを自分でオンライン検索できます。
 
 | シナリオ | skill あり | skill なし |
 |---|---|---|
@@ -77,11 +77,12 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | LIFF でのユーザー認証 | 10/10 | 8/10 |
 | 古い LIFF SDK のブロック | 10/10 | 9/10 |
 | タブ付きリッチメニューの撤去 | 15/15 | 14/15 |
-| 誰にも届かないナローキャスト | 10/10 | 9/10 |
+| 誰にも届かないナローキャスト | 10/10 | 10/10 |
+| グループの会話を保存・要約するボット | 15/15 | 14/15 |
 | グループボットのコードレビュー、LINE ミニアプリのサービスメッセージ | 20/20 | 20/20 |
-| 合計 | 94/94 | 85/94 |
+| 合計 | 109/109 | 100/109 |
 
-所要時間はほぼ同じで、skill ありのほうがトークン使用量は 13% 多くなりました。
+所要時間はほぼ同じで、skill ありのほうがトークン使用量は 10% 多くなりました。
 
 **トリガーテスト**：skill を読み込むべき 10 文と、似ているが読み込むべきでない 10 文は、すべて正しく判定されました（Claude Opus 5.6。組み込み以外の skill はこれだけを読み込んだ状態）。
 

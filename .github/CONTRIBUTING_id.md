@@ -70,7 +70,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Mengubah fitur terkait webhook**: jalankan `webhook_tools.py selftest <url>` terhadap webhook lokal Anda.
 - **Mengubah perintah tulis di `line_api.py`**: pastikan tanpa `--yes` perintah hanya mencetak permintaan. Untuk benar-benar mengirim, gunakan channel uji Anda sendiri.
 - **Mengubah `SKILL.md` atau jebakan (gotchas)**: jalankan prompt yang relevan di [`evals/`](/evals) sekali sebelum dan sekali sesudah perubahan, lalu tulis jumlah kriteria yang lulus di PR. Menempelkan prompt ke alat AI lalu menilai secara manual juga boleh. Jika menambahkan topik besar, prompt baru juga diterima.
-  - `evals.json` berisi 5 prompt (kriteria di `expectations`); 4 lainnya masing-masing punya folder sendiri (kriteria di `graders/`).
+  - `evals.json` berisi 5 prompt (kriteria di `expectations`); 5 lainnya masing-masing punya folder sendiri (kriteria di `graders/`).
   - `files/richmenu/` adalah materi rich menu yang sengaja diberi kesalahan. Untuk prompt 3, salin token palsu buatan acaknya, `fake-env.txt`, ke folder kerja dan ganti namanya menjadi `.env`.
   - Jika Anda mengubah deskripsi skill, gunakan `trigger-queries.json` untuk memastikan skill hanya dimuat saat seharusnya.
 

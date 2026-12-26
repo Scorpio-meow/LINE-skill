@@ -22,7 +22,7 @@ Key concepts:
 - [liff-and-login.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/liff-and-login.md): Gotchas for LIFF and LINE Login: SDK versions, ID-token verification, expiry and re-login, provider and userId
 - [mini-app.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/mini-app.md): Gotchas for LINE MINI Apps: the three internal channels, verified vs unverified, review, service messages, consent and payments
 - [audiences-and-insights.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/audiences-and-insights.md): Gotchas for choosing who to message: audiences, narrowcast, statistics, coupons and membership
-- [security-and-architecture.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/security-and-architecture.md): Gotchas for tokens and security, provider ownership for client work, LLM-bot architecture patterns and testing
+- [security-and-architecture.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/security-and-architecture.md): Gotchas for tokens and security, provider ownership for client work, LLM-bot architecture patterns, reading and storing chat content, and testing
 - [line_docs.py](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/scripts/line_docs.py): Live official-docs lookup: full-text search, API reference sections and guide pages, each with a citable URL
 - [line_api.py](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/scripts/line_api.py): Messaging API CLI with dry-run-first writes and an automatic `X-Line-Retry-Key`
 - [webhook_tools.py](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/scripts/webhook_tools.py): Signature computation and verification, sample events, a webhook simulator and a one-shot `selftest`
@@ -36,7 +36,7 @@ Key concepts:
 ## Evaluation
 
 - [Eval set](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/evals/evals.json): Five task prompts (webhook 401 debugging, group-bot spec questions, rich menu deployment, LIFF authentication, group-bot code review) and the 49 criteria the answers are graded against
-- [Eval cases added in 1.2](https://github.com/Scorpio-meow/LINE-skill/tree/main/evals): Four folders with a task prompt and 45 criteria in total (blocked LIFF SDK versions, MINI App service messages, a narrowcast nobody received, taking down a tabbed rich menu)
+- [More eval cases](https://github.com/Scorpio-meow/LINE-skill/tree/main/evals): Five folders with a task prompt and 60 criteria in total (blocked LIFF SDK versions, MINI App service messages, a narrowcast nobody received, taking down a tabbed rich menu, a bot that stores and summarises group chats)
 - [Trigger queries](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/evals/trigger-queries.json): Ten prompts that should load the skill and ten similar ones that shouldn't
 
 ## Optional

@@ -70,7 +70,7 @@ python3 skills/line-dev/scripts/line_docs.py section "Send push message"
 - **Changed webhook-related features**: run `webhook_tools.py selftest <url>` against your local webhook.
 - **Changed a write command in `line_api.py`**: confirm that without `--yes` it only prints the request. To send for real, use your own test channel.
 - **Changed `SKILL.md` or the gotchas**: run the relevant prompts in [`evals/`](/evals) once before and once after the change, and put the number of criteria passed in the PR. Pasting the prompts into an AI tool and grading by hand is fine. If you add a large topic, new prompts are welcome too.
-  - `evals.json` has 5 prompts (criteria in `expectations`); the other 4 have a folder each (criteria in `graders/`).
+  - `evals.json` has 5 prompts (criteria in `expectations`); the other 5 have a folder each (criteria in `graders/`).
   - `files/richmenu/` is rich menu material with deliberately planted errors. For prompt 3, copy its randomly generated fake token, `fake-env.txt`, into the working folder and rename it to `.env`.
   - If you changed the skill's description, use `trigger-queries.json` to confirm it loads only when it should.
 

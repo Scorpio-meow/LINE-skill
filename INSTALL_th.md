@@ -13,22 +13,23 @@
 | Claude Code | `claude-code` | `~/.claude/skills/` | `.claude/skills/` | `/line-dev` |
 | OpenAI Codex (CLI, ส่วนขยาย IDE, แอป ChatGPT บนเดสก์ท็อป) | `codex` | `~/.agents/skills/` | `.agents/skills/` | `/skills` หรือ `$line-dev` |
 | GitHub Copilot (VS Code, Copilot CLI, JetBrains) | `github-copilot` | `~/.copilot/skills/` | `.github/skills/` | `/line-dev` |
-| Cursor | `cursor` | `~/.cursor/skills/` | `.cursor/skills/` | พิมพ์ `/` ในแชท Agent แล้วเลือก |
+| Grok Build (เดิมคือ Cursor) | `cursor` | `~/.cursor/skills/` | `.cursor/skills/` | พิมพ์ `/` ในแชท Agent แล้วเลือก |
 | Gemini CLI | `gemini-cli` | `~/.gemini/skills/` | `.gemini/skills/` | ใช้ `/skills list` ตรวจว่าโหลดแล้วหรือยัง |
-| Google Antigravity | `antigravity` | `~/.gemini/config/skills/` | `.agents/skills/` | — |
-| Devin Desktop (เดิมคือ Windsurf) | `devin` | `~/.config/devin/skills/` | `.devin/skills/` | `@line-dev` |
+| Google Antigravity | `antigravity` | `~/.gemini/config/skills/` | `.agents/skills/` | `/line-dev` |
+| Devin Desktop (เดิมคือ Windsurf) | `devin` | `~/.config/devin/skills/` | `.devin/skills/` | `/line-dev` |
 | OpenCode | `opencode` | `~/.config/opencode/skills/` | `.opencode/skills/` | — |
 | Cline | `cline` | `~/.cline/skills/` | `.cline/skills/` | `/line-dev` |
 | Kiro | `kiro-cli` | `~/.kiro/skills/` | `.kiro/skills/` | พิมพ์ `/` แล้วเลือก |
 | JetBrains Junie | `junie` | `~/.junie/skills/` | `.junie/skills/` | `/line-dev` หรือ `$line-dev` |
 | Roo Code | `roo` | `~/.roo/skills/` | `.roo/skills/` | — |
 
-บน Windows `~` คือโฟลเดอร์ผู้ใช้ (`%USERPROFILE%`) เครื่องมือจะใช้ skill เองเมื่อบทสนทนาเกี่ยวข้อง คอลัมน์ "เรียกใช้เอง" คือวิธีสั่งให้ใช้อย่างชัดเจน
+บน Windows `~` คือโฟลเดอร์ผู้ใช้ (`%USERPROFILE%`) ยกเว้น Devin ที่โฟลเดอร์ส่วนตัวคือ `%APPDATA%\devin\skills\` เครื่องมือจะใช้ skill เองเมื่อบทสนทนาเกี่ยวข้อง คอลัมน์ "เรียกใช้เอง" คือวิธีสั่งให้ใช้อย่างชัดเจน
 
-- Codex, Copilot, Cursor, Gemini CLI, OpenCode, Devin Desktop, Junie และ Roo Code อ่าน `~/.agents/skills/` ด้วย วางไว้ที่นั่นชุดเดียวก็ใช้ร่วมกันได้ ส่วน Claude Code อ่านแค่ `~/.claude/skills/`
+- Antigravity (App และ CLI), Codex, Copilot, Gemini CLI, Grok Build, Kiro CLI (3.7.1 ขึ้นไป), OpenCode, Devin Desktop, Junie และ Roo Code อ่าน `~/.agents/skills/` ด้วย วางไว้ที่นั่นชุดเดียวก็ใช้ร่วมกันได้ ส่วน Claude Code อ่านแค่ `~/.claude/skills/`
 - `bunx skills` จะวาง skill ไว้ที่ `.agents/skills/` ซึ่งใช้ร่วมกัน (ถ้าใส่ `-g` คือ `~/.agents/skills/`) แล้วสร้างลิงก์ให้เครื่องมืออื่น ถ้าเครื่องมือไม่เห็น skill ให้ติดตั้งแบบแมนนวลไปยังโฟลเดอร์ในตาราง
 - เครื่องมือที่ไม่อยู่ในตาราง (Amp, Goose, Kilo Code, Trae, Qwen Code ฯลฯ) ก็ติดตั้งด้วย `bunx skills` ได้ ดูค่า `-a` ได้ที่ [README ของ skills](https://github.com/vercel-labs/skills)
-- Devin Desktop ยังอ่าน `~/.codeium/windsurf/skills/` และ `.windsurf/skills/` จากยุค Windsurf ด้วย จัดการ skill ได้จาก **⋯** → **Skills** ที่มุมขวาบนของแผง Cascade
+- Devin Desktop ยังอ่าน `.windsurf/skills/` จากยุค Windsurf ด้วย จัดการ skill ได้จาก **Customize** → **Skills** ในแถบด้านข้างของ agent
+- UI แบบเทอร์มินัลของ Grok Build อ่าน `~/.grok/skills/`, `~/.agents/skills/` และ `.grok/skills/` ของโปรเจกต์ แต่ไม่อ่าน `.cursor/skills/`
 - Cline เปิดใช้ skill ใหม่เป็นค่าเริ่มต้น สลับเปิด/ปิดได้ในแท็บ **Skills** ด้านล่างของแผง
 
 ## การติดตั้งแบบแมนนวล
@@ -89,11 +90,11 @@ Copy-Item -Recurse -Force LINE-skill\skills\line-dev "$TARGET\"
 
 ## แอป Claude (เว็บ/เดสก์ท็อป)
 
-1. เปิดการรันโค้ด: แผน Pro และ Max ไปที่ **Settings > Capabilities** แล้วเปิด "Code execution and file creation" ส่วนแผน Team และ Enterprise เจ้าของ (owner) องค์กรต้องเปิด "Code execution and file creation" และ "Skills" ในการตั้งค่าองค์กร
+1. เปิดการรันโค้ด: แผน Free, Pro, Max และ Ultra ไปที่ **Settings > Capabilities** แล้วเปิด "Code execution and file creation" (หน้าจอแบบใหม่ใช้ชื่อ "Create and edit files") ส่วนแผน Team และ Enterprise เจ้าของ (owner) องค์กรต้องไปที่ **Organization settings > Plugins & skills** แท็บ **Policy** แล้วตรวจว่าเปิดทั้งการรันโค้ดและ "Skills" แล้ว
 2. clone หรือดาวน์โหลด repo แล้วบีบอัดเฉพาะโฟลเดอร์ `line-dev` เป็น `line-dev.zip` โดยชั้นบนสุดของ ZIP ต้องเป็น `line-dev/` ส่วน "Download ZIP" ของ GitHub จะได้ทั้ง repo ซึ่งอัปโหลดตรง ๆ ไม่ได้
    - macOS/Linux: ในโฟลเดอร์ `LINE-skill/skills` ให้รัน `zip -r ../../line-dev.zip line-dev -x '*.DS_Store'`
    - Windows: ใน File Explorer คลิกขวาที่โฟลเดอร์ `skills\line-dev` → "Compress to ZIP file" (บน Windows 10 คือ "Send to → Compressed (zipped) folder")
-3. ไปที่ **Customize > Skills** กด **+** → **Create skill** → **Upload a skill** แล้วอัปโหลด ZIP ถ้า Skills อยู่ใน **Settings > Capabilities** ให้กด **Upload skill**
+3. ที่แถบด้านข้าง กด **Plugins** → **Add** → **Upload plugin** แล้วอัปโหลด ZIP ถ้าแถบด้านข้างยังเป็น **Customize** ให้ไปที่ **Customize > Skills** แล้วกด **+** → **Create skill** → **Upload a skill**
 
 - skill ที่อัปโหลดใช้ได้เฉพาะบัญชีของคุณ เจ้าขององค์กรจัดสรร (provision) ให้ทั้งองค์กรได้
 - การค้นเอกสารทางการมักใช้ได้ตามปกติ: ถ้าเชื่อมต่อ `raw.githubusercontent.com` ไม่ได้ `line_docs.py` จะใช้ `github.com` แทน
@@ -105,7 +106,7 @@ Copy-Item -Recurse -Force LINE-skill\skills\line-dev "$TARGET\"
 เปิดให้ผู้ใช้ที่มีสิทธิ์ในแผน Business, Enterprise, Healthcare และ Edu ส่วนจะอัปโหลดได้หรือไม่ขึ้นอยู่กับการตั้งค่าเวิร์กสเปซ ([คู่มือทางการ](https://help.openai.com/en/articles/20001066-skills-in-chatgpt))
 
 1. เตรียม `line-dev.zip` ตามวิธีในหัวข้อก่อนหน้า
-2. ที่แถบด้านข้าง ไปที่ **Plugins** → แท็บ **Skills** กด **Create** → **Upload from your computer** แล้วอัปโหลด ZIP
+2. ที่แถบด้านข้าง ไปที่ **Plugins** → แท็บ **Skills** กด **Add** → **Upload from your computer** แล้วอัปโหลด ZIP
 3. ในแชท พิมพ์ `@` แล้วเลือก `line-dev` หรือปล่อยให้ ChatGPT ตัดสินใจเอง
 
 skill ของ ChatGPT และ Codex ไม่ซิงก์กัน ต้องติดตั้งแยกกัน ถ้าต้องการเรียก LINE API แนะนำให้ใช้ Codex หรือเครื่องมือลักษณะเดียวกันบนเครื่องของคุณเอง
@@ -120,7 +121,7 @@ Agensi ไม่บันทึก skill ลงในเครื่องขอ
 
 | วิธีติดตั้ง | อัปเดต | ลบ |
 |---|---|---|
-| `bunx skills` | `bunx skills update line-dev` | `bunx skills remove line-dev` |
+| `bunx skills` | `bunx skills update line-dev` | `bunx skills remove -g line-dev` (ถ้าติดตั้งไว้ในโปรเจกต์ ไม่ต้องใส่ `-g`) |
 | `gh skill` | `gh skill update` | ลบโฟลเดอร์ `line-dev` |
 | Codex (`$skill-installer`) | ลบแล้วติดตั้งใหม่ (ถ้ามีโฟลเดอร์อยู่แล้ว ตัวติดตั้งจะหยุดทำงาน) | ลบโฟลเดอร์ `~/.codex/skills/line-dev` |
 | Copilot CLI (`copilot skill add`) | รัน `git pull` ในโฟลเดอร์ `LINE-skill` และรัน `/skills reload` ในเซสชันที่เปิดอยู่ | `copilot skill remove` ตามด้วยพาธของโฟลเดอร์ `line-dev` (ไฟล์ยังอยู่) |
@@ -132,4 +133,4 @@ Agensi ไม่บันทึก skill ลงในเครื่องขอ
 
 ## เอกสารทางการของแต่ละเครื่องมือ
 
-ถ้าพาธหรือหน้าจอเปลี่ยนไป ให้ยึดตามเอกสารทางการ: [Claude Code](https://code.claude.com/docs/en/skills) · [แอป Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) · [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) · [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) · [Cursor](https://cursor.com/docs/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Google Antigravity](https://antigravity.google/docs/skills) · [Devin Desktop](https://docs.devin.ai/desktop/cascade/skills) · [OpenCode](https://opencode.ai/docs/skills) · [Cline](https://docs.cline.bot/customization/skills) · [Kiro](https://kiro.dev/docs/skills/) · [JetBrains Junie](https://junie.jetbrains.com/docs/agent-skills.html) · [Roo Code](https://roocodeinc.github.io/Roo-Code/features/skills/) · [skills](https://github.com/vercel-labs/skills) · [gh skill](https://cli.github.com/manual/gh_skill_install)
+ถ้าพาธหรือหน้าจอเปลี่ยนไป ให้ยึดตามเอกสารทางการ: [Claude Code](https://code.claude.com/docs/en/skills) · [แอป Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) · [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) · [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) · [Grok Build](https://docs.grok.com/build/agents-window/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Google Antigravity](https://antigravity.google/docs/skills) · [Devin Desktop](https://docs.devin.ai/desktop/devin-local/customizations) · [OpenCode](https://opencode.ai/docs/skills) · [Cline](https://docs.cline.bot/customization/skills) · [Kiro](https://kiro.dev/docs/skills/) · [JetBrains Junie](https://junie.jetbrains.com/docs/agent-skills.html) · [Roo Code](https://roocodeinc.github.io/Roo-Code/features/skills/) · [skills](https://github.com/vercel-labs/skills) · [gh skill](https://cli.github.com/manual/gh_skill_install)

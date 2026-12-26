@@ -19,13 +19,17 @@ replying to a redelivery whose token was used. Decide the one reply per event in
 by delivery (`isRedelivery` + your own "already replied" record), not by `now - event.timestamp`.
 Re-check: `reference/messaging-api/#send-reply-message-reply-token`.
 
-**Long jobs vs the reply window.** If the answer may take longer than the window: reply now ("working on
+**Long jobs vs the reply window.** Two limits run at once. The webhook request itself must get its response
+within about 2 s (at the time of writing), so return 200 first and run the job in the background; the reply token
+has its own, longer window. Give the user both limits: without the first, "run it in the background" sounds
+optional. If the answer may take longer than the reply window: reply now ("working on
 it" - free, but it *uses up* the event's only reply token), then push the result later (billed); or keep the
 token and reply once with the result if it reliably arrives in time; or reply with a postback button
 ("show answer") whose tap brings a fresh reply token. Choose per message class: results the user asked for
 deserve a push; chatter doesn't. Either way, put a timeout on the slow call (well inside the window, e.g.
 ~45 s) with a fallback reply ("that took too long, please try again"), so an error or a hang never leaves
 the user with silence. In 1:1 chats show the loading animation meanwhile.
+Re-check: `docs/messaging-api/check-webhook-error-statistics/` (`request_timeout`).
 
 **Quota disappears fast in groups.** Push/multicast/broadcast/narrowcast count per *recipient*: one push to a
 group of N members counts N, regardless of how many message objects it carries. Replies don't count.

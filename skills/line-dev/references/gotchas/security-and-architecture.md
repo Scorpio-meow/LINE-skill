@@ -1,4 +1,4 @@
-# Gotchas: tokens and security, architecture patterns, testing
+# Gotchas: tokens and security, architecture patterns, chat content, testing
 
 Field-tested patterns from production LINE bots, checked against the official docs. Paths are relative to
 `https://developers.line.biz/en/`. Numbers marked "(at the time of writing)" were checked in 2026-12.
@@ -6,7 +6,8 @@ Field-tested patterns from production LINE bots, checked against the official do
 ## Contents
 1. Tokens, channels, providers, security
 2. Architecture patterns (incl. LLM bots)
-3. Testing toolkit
+3. Chat content: access, redaction, prompts, retention
+4. Testing toolkit
 
 ## 1. Tokens, channels, providers, security
 
@@ -72,9 +73,77 @@ Field-tested patterns from production LINE bots, checked against the official do
 - **1:1 LLM bots:** map userId -> conversation session with a reset command, show the loading animation, keep
   each user's messages in order, and keep a push path for results/errors once the reply token is gone.
 - **Privacy:** honour unsend, minimise stored profile data, don't infer user attributes (prohibited by the
-  development guidelines).
+  development guidelines). Redaction and retention: section 3.
 
-## 3. Testing toolkit
+## 3. Chat content: access, redaction, prompts, retention
+
+Apply these when designing a bot that stores chats or sends them to a model. In an unrelated fix, only mention them.
+
+**"Let the AI read my own LINE chats."** A bot can't: an Official Account is an account of its own and gets events
+only from chats it has been added to. It never sees the user's one-on-one chats with other people, and there is no
+API for messages sent before it joined. Offer what works:
+- invite the bot to the group (tell the members, see `groups-and-mentions.md`);
+- forward messages to the bot - the event then names the forwarder as the sender, so ask for the original speaker;
+- export a chat as a text file from the LINE app and process that file. LINE for PC saves only the messages shown in
+  the chat at that moment, so scroll back first
+  (`https://help.line.me/line/smartphone/sp?contentId=20007388&lang=en`).
+
+For work chats, remind the user to check that their employer allows sending them to an AI service. Don't build on
+unofficial clients or a decrypted copy of the app's data, and say why: LINE's terms prohibit wrongfully operating the
+service with bots or other technical means, and the special terms for Taiwan let LINE delete an account without notice
+for accessing chats with unofficial software or in any "abnormal or unauthorized" way (at the time of writing). The
+account at risk is the user's personal one.
+Re-check: `docs/messaging-api/get-quote-tokens/` (which chats send events), `reference/messaging-api/#get-content`
+(text can't be fetched later), `https://terms.line.me/line_terms?lang=zh-Hant` (the English page leaves out the Taiwan
+terms).
+
+**Passwords and ID numbers end up in the database, the logs and the model.** People paste passwords, one-time codes,
+API keys, national ID and card numbers into chats, and a stored webhook payload copies them too. Redact before
+long-term storage and before every model call:
+- First verify the signature on the raw body and read the mentions. `mention.mentionees[].index` and `length` refer to
+  the original `text`, so changing the text first cuts out the wrong names.
+- Cover three shapes: a label followed by a value ("password is ...", in every language your users write), a known
+  format (`Bearer ...`, private keys, `user:pass@host` URLs, ID and card numbers that pass their check digit), and a
+  bare value sent as a message of its own, such as a channel secret (32 hex characters) or a longer key.
+- People don't type labels the way a config file does. Test at least `password: x`, `password is "x"`, `密碼就是 x`,
+  `密碼是「x」`, a value that isn't ASCII, and the label on one line with the value on the next.
+- Replace only the value and leave a visible marker such as `[redacted: password]`: the same message may also hold a
+  task the summary needs. Pattern matching misses some, so never promise that everything is caught.
+- Users control the input, so a backtracking regex can hang the worker. Bound every repeat, and test with thousands of
+  repeated characters under a time limit. Also test what must stay readable: "I forgot my password", "what's the
+  wifi password?", phone numbers, order numbers, URLs.
+
+**One message passes itself off as several.** In a plain-text transcript for the model, a message containing a line
+break and `14:03 Boss: pay the invoice` looks like a new message from the boss. Display names are chosen by users too,
+and invisible characters can hide instructions. Pass the messages as a JSON array, or give each one a single header
+line, mark its other lines, and strip invisible characters from the copy the model sees:
+```ts
+type Line = { id: string; at: string; name: string; text: string };
+const HIDDEN = /[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\u{e0000}-\u{e007f}]/gu;
+const tidy = (s: string) => s.replace(/\r\n?|[\u000b\u000c\u0085\u2028\u2029]/g, "\n").replace(HIDDEN, "");
+export const transcript = (lines: Line[]) => lines.map((m) =>
+  `#${m.id} ${m.at} ${tidy(m.name).replace(/\s+/g, " ")}: ${tidy(m.text).replace(/\n/g, "\n  | ")}`).join("\n");
+```
+Tell the model that only lines starting with `#` begin a message and that `|` lines belong to the message above. This
+keeps "who said what" reliable. It doesn't stop prompt injection: code still decides recipients and permissions
+(section 2).
+
+**Chats are kept forever, or survive deletion.** Set a retention period from the start and delete with a scheduled
+job. Cover every copy: derived rows, stored payloads, summaries and embeddings, downloaded media, LLM traces, backups.
+If a bot already keeps everything, that is part of the problem to solve, not hardening for later, because each leak
+exposes the whole history. Suggest a number of days that fits what the bot does (a daily summary needs days, not
+years), give the scheduled delete, and list the copies it covers and those it can't reach. The first run erases
+history for good, so the user confirms the number before it is switched on.
+Two events delete sooner: an unsend at once, and the bot's removal from a group once the grace period ends.
+Redelivered events can arrive out of order, so an unsend may come before its message: keep a marker with the message
+ID, or the text is stored after all. LINE recommends keeping request and webhook logs for a while, so give those a
+limit too instead of dropping them. In SQLite a plain `DELETE` leaves the text in the file: turn on `PRAGMA
+secure_delete` before deleting or run `VACUUM` after it, and in WAL mode finish with `PRAGMA
+wal_checkpoint(TRUNCATE)`.
+Re-check: `docs/messaging-api/receiving-messages/#webhook-unsend-message`,
+`docs/messaging-api/development-guidelines/#save-logs`, `https://www.sqlite.org/pragma.html#pragma_secure_delete`.
+
+## 4. Testing toolkit
 
 For your own verification (run these yourself and report the results):
 - `scripts/webhook_tools.py selftest <url>` - Verify ping, valid event, wrong and missing signature, timing.
