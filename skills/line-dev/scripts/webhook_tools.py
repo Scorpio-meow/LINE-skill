@@ -282,8 +282,8 @@ def cmd_selftest(args):
     run("valid payload, NO signature header -> expect rejection (4xx)", make_payload(args), "none", False)
     if not all(results[:2]):
         print("\nIf the first two fail with 401/403 before your code runs, look for an auth layer in front of "
-              "the handler (e.g. Supabase Edge Functions verify a JWT by default - deploy the webhook function "
-              "with JWT verification disabled and rely on the LINE signature instead).")
+              "the handler (some serverless platforms verify a JWT by default - turn that off for the webhook "
+              "function and rely on the LINE signature instead).")
         print(MISMATCH_CHECKLIST)
     return 0 if all(results) else 1
 

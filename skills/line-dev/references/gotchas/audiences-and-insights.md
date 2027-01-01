@@ -64,8 +64,17 @@ Re-check: `reference/messaging-api/#get-narrowcast-progress-status`,
 `reference/messaging-api/#send-narrowcast-message-restrictions`.
 
 **A small narrowcast blocks other messages with 429.** While it is being processed, LINE reserves quota for the
-account's **whole target reach**, not for the people you selected. Without a `limit`, the narrowcast itself also
-fails when the remaining quota is below the target reach. The two settings do different things:
+account's **whole target reach**, not for the people you selected. What it didn't use is released afterwards, so the
+429s stop by themselves.
+
+**The same reservation can make the narrowcast itself fail.** If fewer messages are left than the target reach and
+there is no `limit`, delivery fails when it starts, however few people you selected. The request still returned 202,
+and none of the documented `errorCode`s stands for quota, so read `failedDescription`. When a user reports 429s during
+a narrowcast, tell them about both effects: fixing the audience alone isn't enough if the quota can't cover the next
+attempt. Compare the quota left (`line_api.py quota`) with `targetedReaches` from
+`GET /v2/bot/insight/followers?date=yyyyMMdd`; the number of friends is only a rough stand-in, so say which one you used.
+
+**Set `limit` on every narrowcast.** The two settings do different things:
 - `limit.max` caps the reservation, so it is what leaves quota for other messages. Set it to the number of people
   you expect to reach.
 - `limit.upToRemainingQuota: true` keeps the narrowcast from failing, but on its own it can reserve everything

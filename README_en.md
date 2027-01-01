@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## Test results
 
-10 scenarios run with Claude Sonnet 5.6 and graded blind by Claude Opus 5.6 (2026-12, version 1.3). The runs without the skill could look up the official docs online themselves.
+10 scenarios run with Claude Sonnet 5.6 and graded blind by Claude Opus 5.6 (2027-01, version 1.4). The runs without the skill could look up the official docs online themselves.
 
 | Scenario | With skill | Without skill |
 |---|---|---|
@@ -75,14 +75,14 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | Looking up group-bot specs | 11/11 | 10/11 |
 | Publishing a rich menu | 10/10 | 9/10 |
 | LIFF user authentication | 10/10 | 8/10 |
-| Old LIFF SDK versions blocked | 10/10 | 9/10 |
-| Taking down a tabbed rich menu | 15/15 | 14/15 |
+| Old LIFF SDK versions blocked | 10/10 | 10/10 |
+| Taking down a tabbed rich menu | 15/15 | 15/15 |
 | A narrowcast nobody received | 10/10 | 10/10 |
 | A bot that stores and summarises group chats | 15/15 | 14/15 |
 | Group-bot code review, MINI App service messages | 20/20 | 20/20 |
-| Total | 109/109 | 100/109 |
+| Total | 109/109 | 102/109 |
 
-Both took about the same time; the runs with the skill used 10% more tokens.
+Both took about the same time; the runs with the skill used 17% more tokens.
 
 **Trigger test**: 10 prompts that should load the skill and 10 similar ones that shouldn't were all judged correctly (Claude Opus 5.6, with no other skills loaded apart from the built-in ones).
 

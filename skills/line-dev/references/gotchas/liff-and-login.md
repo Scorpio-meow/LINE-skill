@@ -42,6 +42,9 @@ When the user needs to find and fix affected code:
   `pnpm-lock.yaml`), including LIFF plugins/templates that depend on it; grep HTML/templates for
   `static.line-scdn.net/liff/edge/versions/<x.y.z>/sdk.js`; look for vendored or self-hosted `sdk.js` copies.
   At runtime `liff.getVersion()` prints the loaded version. Check every LIFF app / MINI App on the channel.
+- **Look at what is live, not only at the repo.** A local lockfile shows what the next build would use: one project's
+  said 2.31.0 while production still served 2.29.1. Open every deployed endpoint, test and preview deployments
+  included, and check the version there.
 - **Fix by integration type.** CDN edge path (`/liff/edge/2/sdk.js`) is already updated - nothing to do.
   CDN fixed path: change the version in the URL. npm: bump `@line/liff` (using the project's package manager),
   make sure the lockfile changes, then rebuild and **redeploy** - an updated lockfile in git doesn't help users
@@ -61,28 +64,49 @@ When the user needs to find and fix affected code:
 `Authorization: Bearer <idToken>`, verify it on the server, and use the verified `sub` as the user ID:
 - `POST https://api.line.me/oauth2/v2.1/verify` (form body: `id_token`, `client_id` = the **LINE Login
   channel ID** that hosts the LIFF app - not the Messaging API channel ID; it's on that channel's Basic
-  settings tab; for a MINI App, the channel ID of the internal channel it runs on), or
+  settings tab; for a MINI App, the channel ID of the internal channel it runs on). An expired token comes back as
+  `error_description: "IdToken expired."`, a wrong channel ID as `"Invalid IdToken Audience."`; or
 - local JWT verification: LIFF/native tokens are ES256, keys at `https://api.line.me/oauth2/v2.1/certs`,
   `iss = https://access.line.me`, `aud` = LINE Login channel ID (web-login tokens are HS256 with the channel
   secret).
 ```ts
 import { createRemoteJWKSet, jwtVerify } from "jose";
 const JWKS = createRemoteJWKSet(new URL("https://api.line.me/oauth2/v2.1/certs"));
-export async function lineUser(req: Request, loginChannelId: string) {
+export async function lineUser(req: Request, loginChannelId: string | undefined) {
+  if (!loginChannelId) throw new Error("LINE Login channel ID is not set");
   const t = req.headers.get("authorization")?.replace(/^Bearer /, "");
   if (!t) return { error: "missing_token" } as const;
   try {
     const { payload } = await jwtVerify(t, JWKS, { issuer: "https://access.line.me", audience: loginChannelId, algorithms: ["ES256"] });
     return { userId: payload.sub! } as const;
-  } catch (e: any) {
-    return { error: e?.code === "ERR_JWT_EXPIRED" ? "token_expired" : "invalid_token" } as const; // tell them apart
+  } catch (e: any) {                                                   // tell the three apart
+    if (e?.code === "ERR_JWT_EXPIRED") return { error: "token_expired" } as const;
+    const badToken = /^ERR_(JWT|JWS)_|NO_MATCHING_KEY|ALG_NOT_ALLOWED/.test(e?.code ?? "");
+    return { error: badToken ? "invalid_token" : "verify_unavailable" } as const;
   }
 }
 ```
+**Keep the channel ID check in the first line.** With `audience: undefined`, `jose` skips the `aud` check without an
+error (v5 also for an empty string; checked 2027-01), so one missing env var lets in ID tokens issued for anyone's
+LINE Login channel. Check how your own JWT library treats a missing audience.
+
+**LINE being unreachable isn't a bad token.** Both ways call LINE (the verify endpoint, or the key download). Set a
+timeout and catch network errors, 5xx and replies that aren't JSON, then answer 503 with a code of its own and let the
+page offer "try again". Uncaught, they become a 500; reported as `invalid_token`, they send people looking for a wrong
+setting.
+
+**Every LIFF request gets 401 right after a deploy:** the server's channel ID is probably another channel's, often
+the Messaging API one. The digits before the `-` in a LIFF ID are the ID of the channel that hosts it (observed, not
+in the docs), so a deploy check can compare the two.
+
 Decoding the payload with `atob` is not verification (and `atob` chokes on base64url, giving random 500s).
-Answer user-specific responses with `Cache-Control: private, no-store`. The LIFF app needs the `openid` scope
-to get an ID token (and `email` for email). Re-check: `docs/liff/using-user-profile/`,
+Answer user-specific responses with `Cache-Control: private, no-store`. Re-check: `docs/liff/using-user-profile/`,
 `docs/line-login/verify-id-token/`.
+
+**Logged in, but there is no ID token.** `liff.getIDToken()` gives nothing when the LIFF app lacks the `openid` scope or
+the user didn't grant it (`email` is a separate scope). The scope can be ticked later, in the LIFF tab of the LINE
+Login channel. Say why it is needed ("without `openid` there is no ID token, so login fails") in the setup steps and in
+the error the page shows: it is easy to miss when a LIFF app is created again. Re-check: `reference/liff/#get-id-token`.
 
 ## 3. Token expiry and re-login
 
@@ -113,7 +137,8 @@ recovery steps below: the docs only state the lifetime and where `liff.login()` 
 **LIFF userId != the bot's userId.** User IDs are issued per provider: the LINE Login channel hosting the
 LIFF app is under a different provider than the Messaging API channel. Channels can't be moved between
 providers, and there's no documented way to convert IDs. Fix: create a LINE Login channel + LIFF app under
-the bot's provider, publish it (new channels start in "Developing", usable only by admins/testers), switch
+the bot's provider, tick the `openid` scope again (no ID token without it), publish the channel (new ones start in
+"Developing", usable only by admins/testers), switch
 `VITE_LIFF_ID` / the server's channel ID, replace old LIFF links in cards and rich menus, and plan for data
 already stored under the old IDs. Compare against `events[].source.userId`, not the webhook's top-level
 `destination` (that's the bot's own ID). Re-check: `docs/messaging-api/getting-user-ids/`,
@@ -125,6 +150,8 @@ already stored under the old IDs. Compare against `events[].source.userId`, not 
   APIs. If the endpoint URL has a path or query, LINE loads the page twice (primary, then secondary redirect
   URL) and `liff.init()` has to run on both. In an external browser when not logged in, `liff.login({
   redirectUri: location.href })` and wait on a promise that never resolves so nothing races the redirect.
+- Memoise a successful `liff.init()` only. If the stored promise is a rejected one, an in-page "try again" button gets
+  the same failure forever: clear it on failure, or let the button call `location.reload()`.
 - Give the page an error path. When the SDK doesn't load (`window.liff` is undefined) or `liff.init()` or
   `getProfile()` rejects, code without a `catch` leaves a blank page and nobody reports why: show a message with a
   retry, and log the error code.
@@ -144,6 +171,10 @@ already stored under the old IDs. Compare against `events[].source.userId`, not 
   history (otherwise it closes LIFF); inputs >= 16 px to avoid iOS zoom; open third-party sites that need the
   user's normal browser session with `liff.openWindow({ url, external: true })`. LIFF pages don't live-update:
   re-fetch on visibility/focus and lock buttons while a request runs.
+- **"Download" does nothing inside LINE.** The LIFF browser doesn't support the `download` attribute (at the time of
+  writing). Open the file in the phone's browser with `liff.openWindow({ url, external: true })` (worked on Android;
+  iPhone not tested). That browser has no LIFF login, so the URL must carry its own access: a signed link to that one
+  file, short-lived, but long enough to play a video or voice message to the end.
 - Features differ by environment. `liff.isApiAvailable()` only knows a few names (`shareTargetPicker`,
   `scanCodeV2`, `createShortcutOnHomeScreen`, ...); for `sendMessages` check `liff.isInClient()` and the granted
   scopes, and catch errors. See `docs/liff/differences-between-liff-browser-and-external-browser/`.

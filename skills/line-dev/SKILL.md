@@ -5,7 +5,7 @@ license: MIT
 compatibility: Scripts need Python 3.8+ (standard library only; git optional for full-text doc search). Doc lookups need web access to raw.githubusercontent.com, github.com (git) or developers.line.biz; API operations need access to api.line.me and a channel access token.
 metadata:
   author: Scorpio-meow
-  version: "1.3"
+  version: "1.4"
 ---
 
 # LINE platform development
@@ -17,7 +17,7 @@ metadata:
 | Operate the API for the user | `scripts/line_api.py`: dry run, confirm, then `--yes` | "Operating the API" below |
 
 Gotcha files (read only the ones that match the task):
-`webhooks-and-hosting.md` (signatures, timeouts, dedupe, Supabase/Vercel/Workers traps) ·
+`webhooks-and-hosting.md` (signatures, timeouts, dedupe, serverless hosting traps) ·
 `messaging.md` (reply vs push, quota, Flex, postbacks, media, long text, quotes/unsend) ·
 `groups-and-mentions.md` (joining, members/profiles, scoping, mentions/textV2) ·
 `rich-menus.md` (images, tabs, who sees which menu, taking a menu down) ·
@@ -56,7 +56,8 @@ regional page; the docs' example table is Japan's), deprecations, recently added
   with other people. For "let the AI read my LINE", see `security-and-architecture.md` section 3.
 - **Webhook.** Verify `x-line-signature` (HMAC-SHA256 over the *raw* body bytes, key = the Messaging API
   channel secret, base64) before parsing, return 2xx within LINE's short timeout (about 2 s at the time of
-  writing), do slow work in the background. Events can repeat or arrive out of order (`webhookEventId`).
+  writing), do slow work in the background. Events can repeat or arrive out of order (`webhookEventId`); redelivery after an
+  error is off by default and never guaranteed.
   Verify sends `"events": []`.
 - **Reply vs push.** Reply is free but needs the event's single-use, short-lived reply token. Push and
   friends count against the monthly quota **per recipient** - a push to a group counts once per member.
@@ -92,9 +93,11 @@ regional page; the docs' example table is Japan's), deprecations, recently added
    compare, reject bad signatures (4xx) before any work, 200 for an empty `events` array, fast acknowledgement
    with background processing, tolerate unknown event types/fields, check LINE API responses and log
    `x-line-request-id`. If background work answers with the reply token, bound it - a timeout on the slow
-   call plus a fallback reply - so something still goes out while the token is valid. Tell the user why it is
-   built that way: the token works only once and only briefly (look up the current figure), so an interim
-   "working on it" reply uses it up, and anything sent after that is a push that costs quota.
+   call plus a fallback reply - so something still goes out while the token is valid.
+   **Write both limits of the reply token in your answer**, even when your code already respects them: it works
+   **only once**, and only briefly (look up the current figure). Users who hear only about the time limit add an
+   interim "working on it" reply, which uses the token up, so the real answer fails or has to be a push that costs
+   quota.
 4. **Verify your fix yourself** without a phone: `scripts/webhook_tools.py selftest <url>` (Verify ping, signed
    event, bad/missing signature, timing) and `simulate <url> <type>` (text, mention, image, sticker, postback,
    follow, unfollow, join, leave, memberJoined, memberLeft, unsend, verify); `sign`/`verify` for captured
@@ -157,6 +160,9 @@ Workflow details:
   you changed; let the user approve wording changes.
 - Sends carry an `X-Line-Retry-Key`, reused on retries, so a timeout never duplicates a message. Keep the
   printed `x-line-request-id` of a broadcast: statistics and click/impression audiences need it.
+- Any push, multicast, narrowcast or broadcast you write for the user, one-off curl commands included, needs that
+  header too. Save the key first (`KEY=$(uuidgen)` on its own line, then `-H "X-Line-Retry-Key: $KEY"`) and say that
+  a retry after a timeout must reuse it.
 - `validate` proves a Flex Message is accepted, not that it looks right. Have the user check it in the Flex Message
   Simulator, or send it to their own account first.
 - On errors the script prints status, a hint, LINE's error body and `x-line-request-id`. 401 = invalid,

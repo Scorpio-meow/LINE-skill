@@ -134,6 +134,9 @@ If a bot already keeps everything, that is part of the problem to solve, not har
 exposes the whole history. Suggest a number of days that fits what the bot does (a daily summary needs days, not
 years), give the scheduled delete, and list the copies it covers and those it can't reach. The first run erases
 history for good, so the user confirms the number before it is switched on.
+Keep that schedule apart from the one-off script that redacts or repairs old rows, and make the script safe to run
+again, because people rerun it after an error. On the second run the stored payloads are already gone: leave a value you
+can no longer rebuild (such as mentions) as it is instead of writing an empty one. Test two runs on a copy.
 Two events delete sooner: an unsend at once, and the bot's removal from a group once the grace period ends.
 Redelivered events can arrive out of order, so an unsend may come before its message: keep a marker with the message
 ID, or the text is stored after all. LINE recommends keeping request and webhook logs for a while, so give those a

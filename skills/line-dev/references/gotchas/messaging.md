@@ -21,11 +21,14 @@ Re-check: `reference/messaging-api/#send-reply-message-reply-token`.
 
 **Long jobs vs the reply window.** Two limits run at once. The webhook request itself must get its response
 within about 2 s (at the time of writing), so return 200 first and run the job in the background; the reply token
-has its own, longer window. Give the user both limits: without the first, "run it in the background" sounds
-optional. If the answer may take longer than the reply window: reply now ("working on
+has its own, longer window. Give the user all three facts: the webhook's response time, the token's window, and that
+the token works only once. Without the first, "run it in the background" sounds optional; without the last, a second
+reply looks harmless. If the answer may take longer than the reply window: reply now ("working on
 it" - free, but it *uses up* the event's only reply token), then push the result later (billed); or keep the
 token and reply once with the result if it reliably arrives in time; or reply with a postback button
-("show answer") whose tap brings a fresh reply token. Choose per message class: results the user asked for
+("show answer") whose tap brings a fresh reply token. For the button, save the answer, the chat ID and the asker's
+`userId` when the question arrives, and @mention the saved asker, not `source.userId` of the tap: in a group anyone can
+tap it, and the docs promise that field only in message events. Choose per message class: results the user asked for
 deserve a push; chatter doesn't. Either way, put a timeout on the slow call (well inside the window, e.g.
 ~45 s) with a fallback reply ("that took too long, please try again"), so an error or a hang never leaves
 the user with silence. In 1:1 chats show the loading animation meanwhile.
@@ -36,9 +39,18 @@ group of N members counts N, regardless of how many message objects it carries. 
 Reply-first design; put several objects in one message instead of several pushes; estimate volume for any
 scheduled/alerting feature (reminders x recipients x repeats) before building it; compare with
 `line_api.py quota` after a pilot. Sends to a user who blocked the account or to a user ID that doesn't
-exist aren't counted.
+exist aren't counted. That is the general rule: the docs don't say whether group members who blocked the account are
+left out of a group push, so call it unclear and budget for every member.
 Re-check: `docs/messaging-api/pricing/` + the regional pricing page. Prices changed recently (additional-message
 fees in Japan on 2026-10-01, plans and fees in Taiwan on 2026-11-01), so figures in older articles are wrong.
+
+**Find out what used the quota** instead of guessing from your own logs' timing. `line_api.py call GET
+"/v2/bot/insight/message/delivery?date=20261201"` returns one day's counts by kind (UTC+9 day, `ready` about a day
+later, 60 requests/hour at the time of writing); in one production account the daily `apiPush` numbers added up to
+exactly the quota used. LINE doesn't say *why* you pushed, so log each send as reply or push, with the reason
+whenever a reply fell back to push. For estimates take the group size from `line_api.py group-count`, not from the
+members your bot has seen, which are usually fewer.
+Re-check: `reference/messaging-api/#get-number-of-delivery-messages`.
 
 **One outbound function.** Route all sends through one function that applies mute/audit, replies with the
 first <= 5 objects, pushes overflow or falls back to push deliberately, and returns `sentMessages[].id` (same
@@ -62,7 +74,10 @@ Re-check: `reference/messaging-api/#send-push-message`.
 **Duplicate pushes after timeouts.** Send push/multicast/narrowcast/broadcast with `X-Line-Retry-Key: <uuid>`
 (one key per logical send, reused on every retry, valid 24 h at the time of writing); 409 = an earlier attempt
 was accepted (success). Other endpoints - including reply - reject the header with 400. Retry only network
-errors, 5xx and non-quota 429s, with backoff. Never blind-retry a reply.
+errors, 5xx and non-quota 429s, with backoff. Never blind-retry a reply. Create the key before the first attempt and
+keep it where the retry can read it (a shell variable, a column next to the queued message). One generated inside the
+request, like `-H "X-Line-Retry-Key: $(uuidgen)"`, is lost after a timeout, and a retry with a new key or without the
+header can send everything twice.
 Re-check: `docs/messaging-api/retrying-api-request/`.
 
 **Recurring notifications.** Digests and reminders are the fastest way to burn quota - consider email or an
@@ -107,7 +122,8 @@ gracefully ("...and 8 more", link to LIFF). Re-check: `reference/messaging-api/#
 **Postback data is small** (300 characters at the time of writing): put an action and an ID in it
 (`action=claim&id=123`), keep state server-side. Handlers must allow-list actions, check the source chat
 (cards can be forwarded into other chats), check current state (closed items), and treat repeats (double
-taps, redeliveries) as silent no-ops. Anyone in a group can tap any card, forever.
+taps, redeliveries) as silent no-ops. Anyone in a group can tap any card, forever, and the event may not say who did:
+see "`source.userId` is missing" in `webhooks-and-hosting.md`.
 
 **`displayText` posts a visible message as the user.** In groups, prefer postbacks without it and confirm via
 the event's reply token (free). Message actions likewise post visible text - fine for a "/command" interface,
@@ -132,13 +148,25 @@ clipboard): check `docs/messaging-api/actions/` first.
 **Downloading content.** `GET https://api-data.line.me/v2/bot/message/{id}/content`, only when
 `contentProvider.type === "line"` (`external` = a URL you fetch yourself). Video/audio: poll
 `.../content/transcoding` until `succeeded`, and stop on `failed` or after a time limit (images/files don't need
-it). Treat anything but 200 as "not available" - **202 passes `res.ok`** and you'd store an empty file. Content
-is deleted after an undisclosed period: download promptly (in the background). Re-check:
-`reference/messaging-api/#get-content`.
+it). Treat anything but 200 as "not available" - **202 passes `res.ok`** and you'd store an empty file. 410 means the
+sender has unsent it: drop it quietly, don't ask them to send it again. Content is deleted after an undisclosed
+period: download promptly (in the background). Re-check: `reference/messaging-api/#get-content`.
 
 **Check the size before downloading** - `message.fileSize` exists on file messages only; for images, video
 and audio stream the download with a byte cap - and reject oversized files without buffering them; on failure
-tell the user in plain language (not the storage error); don't post "received" for every file in a group.
+tell the user in plain language (not the storage error); don't post "received" for every file in a group. The docs
+give no maximum for files users send, and the limits for media a bot sends don't apply: a 144 MB file reached a
+production bot. For very large files the content endpoint answered `Range` requests with 206 (observed 2026-12, not
+in the docs), so keep a plain full download as the fallback.
+
+**Only `file` events have a name.** Images, video and audio come without `fileName`: take the extension from the
+response's `Content-Type` and store the message type, or a video ends up saved and listed as `<number>.bin`.
+
+**A bot can't send files.** There is no message type for PDF, Word or Excel: send a link. Tapping a link in a chat
+sends no `Authorization` header, so don't point it at an API that expects an ID token; open a LIFF page that checks
+the user, or use a short-lived signed URL. Nothing a bot sends can be unsent or deleted through the API, so what must
+be revocable belongs behind a link you can switch off. Images can be sent (JPEG/PNG up to 10 MB plus a preview up to
+1 MB, at the time of writing). Re-check: `https://developers.line.biz/en/faq/`, `docs/messaging-api/message-types/`.
 
 **Never use the LINE-provided `fileName` as a path or storage key** (path traversal - on Windows `\` too -,
 overwrites, non-ASCII keys rejected by object storage, header injection). Store as `<chatId>/<messageId>.<ext>`
@@ -167,6 +195,14 @@ and Flex). An incoming quote gives only `quotedMessageId`, and
 there is no API to fetch past message text - resolve quotes through your own `lineMessageId -> item` table,
 scoped to the chat.
 
+**"Quote the card and attach the photo" can't work.** `quotedMessageId` comes only with text and sticker events (at
+the time of writing); an image, video, audio or file event never says what it was a reply to. Match it by sender and
+time, or have the user quote the photo in a text message. Quoting a Flex card *with text* works (used in production).
+Voice messages can't be quoted at all in the LINE app (tried on phone and PC, 2026-12), so they can't be the target
+of a command. The developer docs don't cover what people can do in the app: for that check the user guide, e.g.
+`https://guide.line.me/ja/chats-calls-notifications/chats/chat-reply.html`.
+Re-check: `reference/messaging-api/#wh-text`, `reference/messaging-api/#wh-sticker`.
+
 **Require quoting for destructive or ambiguous actions** ("cancel that"): guessing deletes the wrong item.
 "Quote + fixed command word" can take a deterministic fast path that skips the LLM.
 
@@ -179,4 +215,8 @@ reply token. Decide whether edits update what you derived from the original.
 
 **Unsend:** LINE recommends making the content unusable everywhere (logs, LLM context, derived records). You
 only get the message ID, so every derived record must store its source message IDs; also mark any
-still-buffered copy as processed. No reply token. Re-check: `docs/messaging-api/receiving-messages/`.
+still-buffered copy as processed. Re-check: `docs/messaging-api/receiving-messages/`.
+- *Unsent while the model is still working on it:* there is nothing derived to delete yet, and the result appears
+  seconds later. Look up the unsend marker again right before saving and sending; do the same around a download.
+- *Don't announce it in the group.* There is no reply token, so "a message was unsent, item removed" is a push billed
+  per member. In one production bot these notices were about 80% of a month's pushes. Update the data silently.

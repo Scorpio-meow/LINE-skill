@@ -4,6 +4,34 @@
 
 ## [Unreleased]
 
+## [1.4] - 2027-01-01
+
+### Added
+
+- `messaging.md`：
+  - 用每日發送統計查出額度花在哪裡；估算群組推播要用實際人數，不能用 bot 見過的人數；群組裡封鎖官方帳號的人算不算則數，官方沒有寫明。
+  - bot 不能傳 PDF、Word 等檔案，送出的訊息也收不回，要改給可以失效的連結。
+  - 圖片、影片、語音、檔案事件不會說它引用了哪一則；LINE app 不能引用語音訊息。
+  - 收回：在群組公告會按人數計費；模型處理到一半被收回時，存檔和發送前要再查一次；取內容回 410 代表已收回。
+  - 使用者傳來的檔案可能超過 100 MB；只有檔案訊息有檔名。
+  - 重試金鑰要在第一次發送前產生並存好，直接寫在發送指令裡的話，逾時後就沒辦法用同一把重試。`SKILL.md` 也要求寫給使用者的發送指令都要帶。
+  - 用「查看答案」按鈕延後回覆時，要先存下發問者的 userId：群組裡誰都能按，按鈕事件也不保證附上 userId。
+  - 說明回覆時限時，要一併講 reply token 只能用一次。`SKILL.md` 也要求寫進答案。
+- `audiences-and-insights.md`：剩餘額度少於目標觸及人數時，分眾發送本身也會失敗，而且沒有專屬的錯誤代碼，要看 `failedDescription`。
+- `webhooks-and-hosting.md`：webhook 重送預設關閉而且不保證送達，要 LINE 重送得先刪掉自己的去重紀錄；處理到一半被平台中止的訊息要定時放回；檔案在背景儲存時，說明文字可能先被處理；上傳前核對打包結果的 LIFF ID 和 API 網址。
+- `groups-and-mentions.md`：查不到紀錄的群組要當成未啟用；bot 被移出又加回後要重新核對成員；讓 bot 退群的順序；已退群的人可能被排隊中的舊訊息加回名單；`join` 事件不含邀請者；@ 人的條件改成逐條列出，包括 bot 自己也要在群組裡。
+- `liff-and-login.md`：LIFF browser 不能直接下載檔案；`liff.init()` 失敗的結果不能快取；線上的 SDK 版本可能和 lockfile 不同；部署後全部 401 的檢查方法；連不上 LINE 時要和 token 無效分開處理，範例程式也跟著改；沒勾 `openid` 就拿不到 ID token，重建 LIFF app 時要再勾一次。
+- `security-and-architecture.md`：清理舊資料的腳本要能安全重跑，並和定期刪除的排程分開。
+
+### Changed
+
+- skill 內文、`webhook_tools.py` 的提示、`llms.txt`、安全政策（六語）和測試結果圖不再指名特定雲服務，改寫成各平台通用的說法；確切的設定名稱要查使用者所用平台的文件。
+- README（六語）的測試結果和測試結果圖改成 1.4 版：有 skill 109/109，沒 skill 102/109。webhook 401 和分眾發送兩題，是補完 reply token 與額度說明後重跑的分數。
+
+### Security
+
+- `liff-and-login.md`：驗證 ID token 的範例補上 channel ID 檢查。原本忘記設定 channel ID 時，`jose` 不會檢查 `aud`，其他 LINE Login channel 發的 ID token 也會通過。照舊範例寫的程式，請確認缺少設定時會報錯。
+
 ## [1.3] - 2026-12-26
 
 ### Added

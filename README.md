@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## 測試結果
 
-10 個情境用 Claude Sonnet 5.6 執行，由 Claude Opus 5.6 盲評（2026-12，1.3 版）。沒 skill 的那組可以自己上網查官方文件。
+10 個情境用 Claude Sonnet 5.6 執行，由 Claude Opus 5.6 盲評（2027-01，1.4 版）。沒 skill 的那組可以自己上網查官方文件。
 
 | 情境 | 有 skill | 沒 skill |
 |---|---|---|
@@ -75,14 +75,14 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | 群組 bot 規格查詢 | 11/11 | 10/11 |
 | 圖文選單上線 | 10/10 | 9/10 |
 | LIFF 身分驗證 | 10/10 | 8/10 |
-| LIFF SDK 舊版被封鎖 | 10/10 | 9/10 |
-| 撤除分頁圖文選單 | 15/15 | 14/15 |
+| LIFF SDK 舊版被封鎖 | 10/10 | 10/10 |
+| 撤除分頁圖文選單 | 15/15 | 15/15 |
 | 分眾發送沒人收到 | 10/10 | 10/10 |
 | 保存並摘要群組對話的 bot | 15/15 | 14/15 |
 | 群組 bot code review、MINI App 服務訊息 | 20/20 | 20/20 |
-| 合計 | 109/109 | 100/109 |
+| 合計 | 109/109 | 102/109 |
 
-兩組花的時間差不多，有 skill 的 token 用量多 10%。
+兩組花的時間差不多，有 skill 的 token 用量多 17%。
 
 **觸發測試**：10 句該用、10 句相近但不該用的提問，全部判斷正確（Claude Opus 5.6，除了內建的 skill 只載入這一個）。
 

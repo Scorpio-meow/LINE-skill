@@ -17,7 +17,7 @@ spacing, `\u` escapes for CJK/emoji, `\/` - breaks the HMAC. Simple bodies like 
 to match, so it "works" until a real message with Chinese text or emoji arrives. Hash the exact raw bytes,
 then parse:
 ```ts
-// Web-standard runtimes: Deno, Bun, Cloudflare Workers, Hono, Next.js route handlers, Node >= 20
+// Any runtime with Web Crypto and Request/Response handlers: Deno, Bun, Node >= 20, edge runtimes
 export async function verifyLineSignature(raw: string, sig: string | null, secret?: string) {
   if (!sig || !secret) return false;                                    // fail closed
   const enc = new TextEncoder();
@@ -64,8 +64,10 @@ events are group-only at the time of writing).
 Ignore unknown `type`s and extra fields; don't use strict schemas that reject them.
 
 **`source.userId` is missing.** Only present on some events, and absent for users who never consented to
-profile access (e.g. accounts only ever used on LINE for PC). Handle `undefined`.
-Re-check: `docs/messaging-api/user-consent/`.
+profile access (e.g. accounts only ever used on LINE for PC). Handle `undefined`. For group chats the reference
+promises it only in message events; button taps (postbacks) in groups carried it in production, but a permission check
+must refuse when it's missing.
+Re-check: `docs/messaging-api/user-consent/`, `reference/messaging-api/#common-properties`.
 
 **`mode: "standby"` events** have no reply token: another module is handling the chat - don't send.
 
@@ -103,60 +105,85 @@ When the dedupe itself is what's broken or under review, fix it properly - keyed
 every event type (a `message.id`-only fix leaves postbacks, joins and unsends unprotected). When you're
 fixing an unrelated bug, suggest dedupe rather than bolting new tables onto that fix.
 
+**Returning 500 "so LINE sends it again" loses events.** Redelivery is off until you turn on "Webhook redelivery"
+(console > Messaging API tab). Even then it happens only without a 2xx, on an undisclosed schedule, and isn't
+guaranteed. So retry a failed insert yourself first, and when you do rely on redelivery:
+- Delete the dedupe row *this* request inserted before you return the 5xx, or the second copy is dropped as a
+  duplicate. Keep the rows of events in the same body that succeeded: the whole request is sent again. If the
+  database is what failed, that delete fails too. A `done_at` column is sturdier: a row means "received", `done_at`
+  means "finished", and a scheduled job picks up rows that never finished (next entry).
+- Ask for it only while nothing visible has happened (no reply sent, nothing created).
+- A late `leave` or `memberLeft` can undo a newer re-join, and with it start your data purge. Compare the event's
+  `timestamp` with the last change you applied before acting on it.
+- Skip an event only on a real duplicate. If the dedupe insert fails for another reason (table missing, timeout),
+  process the event without dedupe and log it: treating that as "already seen" silently stops the whole bot.
+Re-check: `docs/messaging-api/receiving-messages/#enable-webhook-redelivery`.
+
 **Claim before slow work** when more than one path can process a stored message (realtime path + periodic
 flush, retries, several instances): `update ... set claimed_at = now() where id = $1 and claimed_at is null
 returning id`; release with an attempts counter and give up after N. Without it, a 13-second LLM call was
 enough for a cron flush to build a second identical card.
 
+**A message stays "processing" forever.** The platform stopped the worker after you had returned 200: LINE won't
+resend, and your `catch` never ran to release the claim. Let a scheduled job release claims older than your longest
+normal run, but first check that the run left no result, which means storing the source message ID with everything it
+writes. By then the reply token has expired, so the answer costs a push, and "tomorrow" in the text counts from the
+event's `timestamp`, not from now.
+
 **Order matters per chat.** Redeliveries can arrive out of order (use `timestamp`), and with slow LLM calls a
 follow-up message ("add this too") can be processed before its parent exists. Serialize processing per chat
-(lock table + owner token; session advisory locks don't work through PostgREST/HTTP poolers).
+(lock table + owner token; session advisory locks don't work through an HTTP database API or a
+transaction-mode pooler).
 
 **An image and the text explaining it are separate events,** sometimes seconds apart or from different
-people. Bind them by sender + short time window, or (authoritatively) by the user quoting the image.
+people. Bind them by sender + short time window, or (authoritatively) by the user quoting the image. If you store files
+in the background, the text can be processed before the file is saved: note "file on its way" as soon as its event
+arrives, and let that sender's next text wait for it a few seconds (up to 15 s worked in production and still left
+time to reply).
 
 ## 3. Hosting and deployment traps
 
 **401/403 before your code runs** (Verify fails, function logs empty). A platform auth layer rejects LINE,
 which sends no `Authorization` header:
-- **Supabase Edge Functions** verify a JWT by default -> set `[functions.<name>] verify_jwt = false` in
-  `supabase/config.toml` (persists across deploys) or deploy with `--no-verify-jwt`. Do the same for LIFF
-  API functions that verify the LINE ID token themselves; every route must then authenticate itself.
-- Vercel Deployment Protection on preview URLs, Cloudflare Access, API-gateway authorizers, basic auth on
-  staging: exempt the webhook path.
+- **Some serverless platforms verify a JWT by default** -> turn that off for the webhook function, not for the whole
+  project, and do it in the platform's config file if it has one (a flag on the deploy command is lost the next time
+  someone deploys without it). Do the same for LIFF API functions that verify the LINE ID token themselves; every route
+  must then authenticate itself. Look up the exact setting in the docs of the platform the user is on.
+- Login walls on preview deployments, zero-trust access proxies, API-gateway authorizers, basic auth on staging:
+  exempt the webhook path.
 - Tell them apart: the gateway's 401 has the gateway's error body and leaves no log line from your function;
   your own failures carry your body/status. A one-line curl with a correctly signed body shows which layer
   answered.
 
-**Background work dies after the response.** Use `EdgeRuntime.waitUntil(p)` (Supabase), `ctx.waitUntil(p)`
-(Cloudflare Workers), `waitUntil` from `@vercel/functions` - or a queue/job table for anything longer than
-the platform allows.
+**Background work dies after the response.** A bare un-awaited promise can be killed as soon as you return. Hand it to
+the platform's "keep running after the response" call (often named `waitUntil`; where it lives differs per platform, so
+check its docs) - or use a queue/job table for anything longer than the platform allows.
 
 **Cold starts eat the timeout.** Keep the webhook entry small; acknowledge before loading heavy modules.
 
-**Secrets.** Set them from a file or the dashboard (`supabase secrets set --env-file supabase/.env`,
-`wrangler secret put`), not as values typed on a command line (shell history). A local `.env` is not
-deployed - and not ignored by git unless you add it: the `.gitignore` that `supabase init` writes covers only
-`.env.local`, `.env.*.local` and `.env.keys` (at the time of writing), so tell the user to add the secrets file
-before committing. `KEY=` sets an empty string (so `?? default` doesn't apply, `Number("")` is 0) - comment unused keys
-out. A secret stored in two places (function env + DB vault used by cron) silently 403s when they drift - set
-both from one generated value and compare digests. A missing LIFF URL silently produces cards without
+**Secrets.** Set them from a file, a prompt or the dashboard, not as values typed on a command line (shell history).
+A local `.env` is usually not deployed - and not ignored by git unless a rule covers it: a `.gitignore` generated by a
+platform's CLI may list `.env.local` but not `.env`, so check with `git check-ignore -v <file>` and tell the user to add
+the secrets file before committing. `KEY=` sets an empty string (so `?? default` doesn't apply, `Number("")` is 0) -
+comment unused keys out. A secret stored in two places (function env + DB vault used by cron) silently 403s when they
+drift - set both from one generated value and compare digests. A missing LIFF URL silently produces cards without
 buttons - fail loudly at startup when required settings are missing.
 
-**Local development** needs a public HTTPS URL with a valid certificate: tunnel (ngrok, cloudflared) +
+**Local development** needs a public HTTPS URL with a valid certificate: a tunnel tool +
 `line_api.py webhook-set` / `webhook-test`, and switch back afterwards (URL changes can take up to a minute
 to apply, at the time of writing). Re-check: `docs/messaging-api/ssl-tls-spec-of-the-webhook-source/`,
 `reference/messaging-api/#set-webhook-endpoint-url`.
 
-**Supabase Edge Functions specifics** (observed in production; verify for your setup): HTML responses are
-rewritten to `text/plain` with a sandbox CSP, so redirect (302) to your LIFF app instead of serving pages;
-an uncaught async error kills the isolate and the browser shows a **CORS error** (a 503 without CORS
-headers) - check function logs before touching CORS; outbound SMTP on ports 25/587 is blocked.
+**Serverless function surprises** (each seen in production; not every platform does this, so verify on yours): HTML
+responses are rewritten to `text/plain` with a sandbox CSP, so redirect (302) to your LIFF app instead of serving pages;
+an uncaught async error kills the instance and the browser shows a **CORS error** (a 503 without CORS headers) - check
+function logs before touching CORS; outbound SMTP on ports 25/587 is blocked.
 
 **LIFF hosting.** Point the LIFF endpoint URL at the stable production address, never a per-deploy preview
-URL (it freezes on that build); on Cloudflare Pages deploy with `--branch=<production branch>`. Disable HTML
-caching. `VITE_*`/`NEXT_PUBLIC_*` variables are public and baked in at build time - LIFF ID and API base URL
-only, never secrets; rebuild after changing them.
+URL (it freezes on that build). Some hosts treat a CLI upload as a preview unless you name the production branch, so
+check which URL the deploy changed. Disable HTML caching. `VITE_*`/`NEXT_PUBLIC_*` variables are public and baked in at
+build time - LIFF ID and API base URL only, never secrets; rebuild after changing them. A build made with your local
+`.env` puts the *test* LIFF ID and API on production: before uploading, search the built files for both.
 
 **Windows PowerShell scripting.** `curl` is an alias of `Invoke-WebRequest`; send bodies as UTF-8 bytes and
 strip CRLF, or Chinese/Japanese text in rich menu/Flex JSON gets mangled (use `curl.exe` or the bundled

@@ -62,6 +62,6 @@ Celah yang termasuk dalam proyek ini, misalnya:
 ## Melindungi token Anda saat menggunakan skill
 
 - Simpan token dan secret di variabel lingkungan atau di `.env` yang ditunjuk dengan `--env-file`; jangan mengetikkannya di baris perintah (akan tersimpan di riwayat shell dan daftar proses).
-- Pastikan `.env` tercantum di `.gitignore`. Proyek yang dibuat oleh sebagian alat tidak mengabaikannya secara default (misalnya `supabase init`).
+- Pastikan `.env` tercantum di `.gitignore`. Proyek yang dibuat oleh sebagian alat tidak mengabaikannya secara default.
 - Untuk operasi tulis, periksa dulu output dry-run, dan tambahkan `--yes` hanya setelah Anda yakin.
 - Anda bisa membaca `SKILL.md` dan `scripts/` sebelum memasang; skill akan menjalankan skrip-skrip ini di komputer Anda atau di lingkungan eksekusi alat AI.

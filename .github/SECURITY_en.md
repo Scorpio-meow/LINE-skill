@@ -62,6 +62,6 @@ Vulnerabilities in this project, for example:
 ## Protecting your own tokens
 
 - Keep tokens and secrets in environment variables or `.env`, and point to it with `--env-file`; don't type them on the command line (they stay in your shell history and the process list).
-- Make sure `.env` is listed in `.gitignore`. Some tools generate projects that don't ignore it by default (for example `supabase init`).
+- Make sure `.env` is listed in `.gitignore`. Some tools generate projects that don't ignore it by default.
 - For write operations, check the dry-run output first and add `--yes` only after confirming.
 - You can read `SKILL.md` and `scripts/` before installing; the skill runs these scripts on your machine or in the AI tool's execution environment.

@@ -19,16 +19,37 @@ Official Account Manager - the toggle moves between UI versions). Only one Offic
 (plain-language steps + one button, not a bare link) and store/analyse nothing until an authorised person
 activates it (e.g. a LIFF page with a verified ID token shows a short-lived code that the *same* LINE user
 posts in the group - LIFF alone can't prove group membership). Leave unactivated groups after a timeout
-(`POST /v2/bot/group/{id}/leave`). Don't re-send onboarding on re-joins/redeliveries.
+(`POST /v2/bot/group/{id}/leave`). Don't re-send onboarding on re-joins/redeliveries. The `join` event doesn't say who
+invited the bot, so this step is also how you learn who the group's first admin is.
+
+**A group you have no record of isn't an approved group.** A `join` can be missed (webhook down, insert failed), and
+`group?.status ?? "active"` then stores and analyses chats nobody agreed to. No row = pending: start the onboarding.
+Lookup failed = process nothing. Let only `active` through instead of blocking only `pending`, and check it at every
+entrance: postbacks from old cards, LIFF API calls, scheduled jobs and syncs from other systems, not just messages.
 
 **The bot receives every member's messages** once it's in a group. A per-member opt-out can only mean "we
 don't store/process yours". Say so in privacy notices; honour unsend.
 
 **`leave`** fires when the bot is removed *or* leaves via the API; afterwards you can neither receive from nor
 push to that group, and there's no reply token. Soft-delete with a grace period (users remove bots by
-accident); a `join` with the same groupId restores. Make the handler a no-op for groups you already purged.
+accident); a `join` with the same groupId restores the data, but re-check the members (next entry). Make the handler a
+no-op for groups you already purged.
 
-**`memberLeft`:** revoke that user's per-group roles/permissions and flag their open work.
+**People who left still have access after the bot is removed and added back.** While it's out, the bot gets no
+`memberLeft`, so restoring the group also restores their roles, digests and LIFF access. After such a `join`, look up
+every stored member with `GET /v2/bot/group/{groupId}/member/{userId}`: 404 = not in the group, so revoke; on 429, 5xx
+or a network error keep them and try again later. The same 404 also means the *bot* isn't in the group: if everyone
+comes back 404, change nothing. Joins and unsends from that time are lost too.
+Re-check: `reference/messaging-api/#get-group-member-profile`.
+
+**Making the bot leave:** send a goodbye first if you want one (a push, billed per member; impossible afterwards), then
+call `leave`. 404 = it was already out, carry on. On any other error keep the data, because the bot is still in there.
+A `leave` event follows: don't let it overwrite the status you just set.
+
+**`memberLeft`:** revoke that user's per-group roles/permissions and flag their open work. Close every way out, not only
+the chat: 1:1 pushes, email digests, LIFF pages, stored group invite links. And don't let your own code add them back: a
+message of theirs still in the queue, or someone mentioning them, runs the "add to roster" step again. When the member
+lookup says 404, don't write a roster row (keeping a cached name, below, is for display only).
 
 **Multi-person chats (`roomId`)** were merged into groups in newer LINE versions, but old rooms exist: handle
 `source.type === "room"` (endpoints under `/v2/bot/room/...`) or ignore rooms deliberately.
@@ -85,10 +106,14 @@ export function readMentions(m: { text?: string; mention?: { mentionees?: any[] 
 ```
 
 **Sending a real @mention** needs a `textV2` message with `{key}` placeholders and a `substitution` map;
-sending the incoming `mention.mentionees` shape is ignored (degrades to plain text). Only in reply/push to a
-group/room the bot is in; every mentionee must be a member (the validate endpoint does *not* check this - one
-bad mentionee makes the whole request fail); max 20 mentions (at the time of writing); keys `[0-9A-Za-z_]`,
-<= 20 chars; you can't mention a bot. In 1:1 chats send plain text. Re-check: `reference/messaging-api/#text-message-v2`.
+sending the incoming `mention.mentionees` shape is ignored (degrades to plain text). Every condition must hold, so
+name them all when you explain mentions:
+- It is a reply or a push, sent to a group or multi-person chat. In 1:1 chats send plain text.
+- The bot itself is in that chat (it may have been removed while the LLM was working).
+- Every mentioned user is in it too, and none of them is a bot. One bad mentionee makes the whole request fail.
+- At most 20 mentions (at the time of writing); keys `[0-9A-Za-z_]`, <= 20 chars.
+
+The validate endpoints can't check the kind of chat or who is in it. Re-check: `reference/messaging-api/#text-message-v2`.
 
 **Build textV2 from typed segments, never by pasting user/LLM text into a template string.** In textV2,
 `{...}` is substitution syntax: literal braces in user or model text either break the message (unpaired

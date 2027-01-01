@@ -62,6 +62,6 @@
 ## 使用時保護自己的 token
 
 - token 和 secret 放在環境變數或 `.env`，用 `--env-file` 指定；不要打在命令列上（會留在 shell 歷史與程序列表）。
-- 確認 `.env` 有列在 `.gitignore`。有些工具產生的專案預設不會忽略它（例如 `supabase init`）。
+- 確認 `.env` 有列在 `.gitignore`。有些工具產生的專案預設不會忽略它。
 - 寫入類操作先看過 dry-run 的輸出，確認後才加 `--yes`。
 - 安裝前可以先看過 `SKILL.md` 和 `scripts/`，skill 會在你的電腦或 AI 工具的執行環境裡執行這些腳本。

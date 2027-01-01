@@ -67,7 +67,7 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 
 ## Hasil pengujian
 
-10 skenario dijalankan dengan Claude Sonnet 5.6 dan dinilai secara blind oleh Claude Opus 5.6 (2026-12, versi 1.3). Pengujian tanpa skill tetap boleh mencari sendiri dokumentasi resmi secara online.
+10 skenario dijalankan dengan Claude Sonnet 5.6 dan dinilai secara blind oleh Claude Opus 5.6 (2027-01, versi 1.4). Pengujian tanpa skill tetap boleh mencari sendiri dokumentasi resmi secara online.
 
 | Skenario | Dengan skill | Tanpa skill |
 |---|---|---|
@@ -75,14 +75,14 @@ python3 webhook_tools.py simulate http://localhost:3000/webhook postback --sourc
 | Mencari spesifikasi bot grup | 11/11 | 10/11 |
 | Menerbitkan rich menu | 10/10 | 9/10 |
 | Autentikasi pengguna LIFF | 10/10 | 8/10 |
-| Versi lama LIFF SDK yang diblokir | 10/10 | 9/10 |
-| Menurunkan rich menu bertab | 15/15 | 14/15 |
+| Versi lama LIFF SDK yang diblokir | 10/10 | 10/10 |
+| Menurunkan rich menu bertab | 15/15 | 15/15 |
 | Narrowcast yang tidak diterima siapa pun | 10/10 | 10/10 |
 | Bot yang menyimpan dan merangkum obrolan grup | 15/15 | 14/15 |
 | Code review bot grup, pesan layanan MINI App | 20/20 | 20/20 |
-| Total | 109/109 | 100/109 |
+| Total | 109/109 | 102/109 |
 
-Waktunya hampir sama; pengujian dengan skill memakai token 10% lebih banyak.
+Waktunya hampir sama; pengujian dengan skill memakai token 17% lebih banyak.
 
 **Uji pemicu**: 10 prompt yang seharusnya memuat skill ini dan 10 prompt mirip yang tidak seharusnya, semuanya dinilai benar (Claude Opus 5.6, tanpa skill lain selain bawaan).
 

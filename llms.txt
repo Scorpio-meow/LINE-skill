@@ -15,7 +15,7 @@ Key concepts:
 
 - [SKILL.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/SKILL.md): The skill itself: the verify-against-live-docs rule, a mental model of the platform, how to build, review and debug, how to answer spec questions, and the safety tiers for operating the API
 - [doc-map.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/doc-map.md): Where everything is in the official docs: URL patterns, page list, API reference anchors, OpenAPI specs, status page and deprecations
-- [webhooks-and-hosting.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/webhooks-and-hosting.md): Gotchas for webhooks, signatures, slow work and hosting (Supabase, Vercel, Workers)
+- [webhooks-and-hosting.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/webhooks-and-hosting.md): Gotchas for webhooks, signatures, slow work and serverless hosting
 - [messaging.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/messaging.md): Gotchas for reply vs push, the quota, Flex Messages, postbacks, media, long text, quotes and unsend
 - [groups-and-mentions.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/groups-and-mentions.md): Gotchas for group chats, members and profiles, lifecycle events and mentions (textV2)
 - [rich-menus.md](https://raw.githubusercontent.com/Scorpio-meow/LINE-skill/main/skills/line-dev/references/gotchas/rich-menus.md): Gotchas for rich menus: images, tabs, precedence, taking a menu down, statistics
